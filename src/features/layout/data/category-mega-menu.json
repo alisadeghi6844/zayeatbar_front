@@ -1,0 +1,172 @@
+{
+  "triggerLabel": "دسته‌بندی‌ها",
+  "firstColumnTitle": "دسته‌بندی اصلی",
+  "categories": [
+    {
+      "id": "system-based",
+      "title": "قطعات بر اساس سیستم",
+      "href": "/products",
+      "icon": "layers3",
+      "count": "۱۲۳۰+",
+      "childrenTitle": "قطعات بر اساس سیستم",
+      "children": [
+        {
+          "id": "engine-parts",
+          "title": "قطعات موتوری",
+          "href": "/products",
+          "icon": "gauge",
+          "count": "۳۸۰+",
+          "childrenTitle": "موتور و سیلندر",
+          "children": [
+            {
+              "id": "cylinder-head",
+              "title": "سر سیلندر",
+              "href": "/products",
+              "icon": "circle-dashed",
+              "productsTitle": "محصولات سر سیلندر",
+              "products": [
+                { "id": "full-cylinder-head", "title": "سر سیلندر کامل", "href": "/products" },
+                { "id": "engine-head", "title": "سر سیلندر", "href": "/products" },
+                { "id": "engine-gasket", "title": "واشر موتور", "href": "/products" }
+              ]
+            },
+            {
+              "id": "moving-parts",
+              "title": "قطعات متحرک",
+              "href": "/products",
+              "icon": "sparkles",
+              "productsTitle": "محصولات قطعات متحرک",
+              "products": [
+                { "id": "connecting-rod", "title": "شاتون", "href": "/products" },
+                { "id": "piston", "title": "پیستون", "href": "/products" },
+                { "id": "crankshaft", "title": "میل‌لنگ", "href": "/products" }
+              ]
+            },
+            {
+              "id": "lubrication",
+              "title": "روانکاری",
+              "href": "/products",
+              "icon": "droplets",
+              "productsTitle": "محصولات روانکاری",
+              "products": [
+                { "id": "oil-pump", "title": "اویل پمپ", "href": "/products" },
+                { "id": "valve-set", "title": "ست سوپاپ", "href": "/products" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "brake",
+          "title": "بخش ترمز",
+          "href": "/products",
+          "icon": "circle-dashed",
+          "count": "۲۱۰+",
+          "productsTitle": "محصولات ترمز و ایمنی",
+          "products": [
+            { "id": "pad", "title": "لنت ترمز", "href": "/products" },
+            { "id": "disc", "title": "دیسک ترمز", "href": "/products" },
+            { "id": "booster", "title": "بوستر ترمز", "href": "/products" }
+          ]
+        },
+        {
+          "id": "suspension",
+          "title": "سیستم تعلیق و جلوبندی",
+          "href": "/products",
+          "icon": "sparkles",
+          "count": "۲۵۰+",
+          "productsTitle": "محصولات تعلیق و جلوبندی",
+          "products": [
+            { "id": "shock", "title": "کمک فنر", "href": "/products" },
+            { "id": "control-arm", "title": "طبق و بوش", "href": "/products" },
+            { "id": "wheel-bearing", "title": "بلبرینگ چرخ", "href": "/products" }
+          ]
+        },
+        {
+          "id": "electrical",
+          "title": "برق و الکترونیک",
+          "href": "/products",
+          "icon": "cpu",
+          "count": "۳۰۰+",
+          "productsTitle": "محصولات برق خودرو",
+          "products": [
+            { "id": "ecu", "title": "ای‌سی‌یو ECU", "href": "/products" },
+            { "id": "sensor", "title": "سنسورها", "href": "/products" },
+            { "id": "alternator", "title": "آلترناتور", "href": "/products" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "service-based",
+      "title": "قطعات بر اساس سرویس",
+      "href": "/products",
+      "icon": "wrench",
+      "count": "۹۴۰+",
+      "childrenTitle": "بازه سرویس",
+      "children": [
+        {
+          "id": "periodic",
+          "title": "سرویس دوره‌ای",
+          "href": "/products",
+          "icon": "droplets",
+          "count": "۴۵۰+",
+          "productsTitle": "سرویس‌های دوره‌ای",
+          "products": [
+            { "id": "service-10", "title": "سرویس ۱۰ هزار", "href": "/products" },
+            { "id": "service-20", "title": "سرویس ۲۰ هزار", "href": "/products" },
+            { "id": "service-40", "title": "سرویس ۴۰ هزار", "href": "/products" }
+          ]
+        },
+        {
+          "id": "lighting",
+          "title": "سیستم روشنایی",
+          "href": "/products",
+          "icon": "lightbulb",
+          "count": "۲۵۰+",
+          "productsTitle": "چراغ و روشنایی",
+          "products": [
+            { "id": "headlight", "title": "چراغ جلو", "href": "/products" },
+            { "id": "taillight", "title": "چراغ عقب", "href": "/products" },
+            { "id": "fog", "title": "مه‌شکن", "href": "/products" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "brand-based",
+      "title": "قطعات بر اساس برند",
+      "href": "/products",
+      "icon": "disc3",
+      "count": "۶۸۰+",
+      "childrenTitle": "برند قطعه",
+      "children": [
+        {
+          "id": "premium",
+          "title": "برندهای پریمیوم",
+          "href": "/products",
+          "icon": "shield-check",
+          "count": "۳۲۰+",
+          "productsTitle": "محصولات برندهای پریمیوم",
+          "products": [
+            { "id": "bosch", "title": "Bosch", "href": "/products" },
+            { "id": "brembo", "title": "Brembo", "href": "/products" },
+            { "id": "mahle", "title": "Mahle", "href": "/products" }
+          ]
+        },
+        {
+          "id": "oem",
+          "title": "OEM",
+          "href": "/products",
+          "icon": "package-search",
+          "count": "۲۲۰+",
+          "productsTitle": "محصولات OEM",
+          "products": [
+            { "id": "bmw-oem", "title": "BMW OEM", "href": "/products" },
+            { "id": "benz-oem", "title": "Mercedes OEM", "href": "/products" },
+            { "id": "vag-oem", "title": "VAG OEM", "href": "/products" }
+          ]
+        }
+      ]
+    }
+  ]
+}

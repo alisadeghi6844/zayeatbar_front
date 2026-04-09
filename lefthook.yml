@@ -1,0 +1,19 @@
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.{js,ts,jsx,tsx}"
+      run: npx @biomejs/biome check --apply {staged_files}
+    type-check:
+      glob: "*.{ts,tsx}"
+      run: npx tsc --noEmit
+    format:
+      glob: "*.{js,ts,jsx,tsx,json,md}"
+      run: npx @biomejs/biome format --write {staged_files}
+
+pre-push:
+  commands:
+    build:
+      run: npm run build
+    test:
+      run: npm run test --passWithNoTests
