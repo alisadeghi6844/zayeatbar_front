@@ -7,6 +7,7 @@ import { type ProductFormData, productSchema } from '@/schemas';
 import { ProductService } from '@/services';
 import { Button } from '@/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/card';
+import { Input } from '@/ui/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -148,7 +149,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               <label htmlFor="images" className="block text-sm font-medium mb-2">
                 Product Images <span className="text-red-500">*</span>
               </label>
-              <input
+              <Input
                 id="images"
                 type="file"
                 multiple

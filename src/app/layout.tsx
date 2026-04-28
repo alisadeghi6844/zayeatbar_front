@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
-import { Vazirmatn } from 'next/font/google';
 import './globals.css';
-import { ErrorBoundary } from '@/components';
+import { ErrorBoundary, ScrollToTopOnRouteChange } from '@/components';
 import { QueryProvider } from '@/components/providers/query-provider';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/toaster';
-
-const vazirmatn = Vazirmatn({
-  subsets: ['arabic'],
-  display: 'swap',
-  variable: '--font-vazirmatn',
-});
+import { config } from '@/config';
 
 export const metadata: Metadata = {
-  title: 'Marketplace Platform',
-  description: 'A modern marketplace platform built with Next.js',
+  title: config.app.name.fa,
+  description: config.app.description.fa,
 };
 
 export default function RootLayout({
@@ -23,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fa" suppressHydrationWarning>
-      <body className={vazirmatn.className}>
+    <html lang="fa" dir="rtl" suppressHydrationWarning>
+      <body>
         <QueryProvider>
           <ThemeProvider
             attribute="class"
@@ -33,6 +27,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <ErrorBoundary>
+              <ScrollToTopOnRouteChange />
               {children}
               <Toaster />
             </ErrorBoundary>

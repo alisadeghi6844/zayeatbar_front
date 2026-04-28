@@ -1,25 +1,16 @@
 import { Permission, Role } from '@/types';
 
-// Role-Permission mapping
+// Role-Permission mapping (dashboard: buyer vs seller)
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
-  [Role.ADMIN]: [
-    Permission.PRODUCT_CREATE,
-    Permission.PRODUCT_UPDATE,
-    Permission.PRODUCT_DELETE,
-    Permission.PRODUCT_VIEW,
-    Permission.ORDER_VIEW,
-    Permission.ORDER_MANAGE,
-    Permission.USER_MANAGE,
-    Permission.ADMIN_ACCESS,
-  ],
+  [Role.BUYER]: [Permission.ORDER_VIEW],
   [Role.SELLER]: [
     Permission.PRODUCT_CREATE,
     Permission.PRODUCT_UPDATE,
     Permission.PRODUCT_DELETE,
     Permission.PRODUCT_VIEW,
     Permission.ORDER_VIEW,
+    Permission.ORDER_MANAGE,
   ],
-  [Role.USER]: [Permission.PRODUCT_VIEW, Permission.ORDER_VIEW],
 };
 
 export const getPermissionsForRole = (role: Role): Permission[] => {

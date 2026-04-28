@@ -1,5 +1,5 @@
-import { EliteLanding } from '@/features/home/components/elite-landing';
+import { IndustrialLanding } from '@/features/home/components';
 
 export default function HomePage() {
-  return <EliteLanding />;
+  return <IndustrialLanding />;
 }

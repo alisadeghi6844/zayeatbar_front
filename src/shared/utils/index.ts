@@ -55,6 +55,31 @@ export function isValidEmail(email: string): boolean {
   return emailRegex.test(email);
 }
 
+export function isValidNationalCode(value: string): boolean {
+  if (!/^\d{10}$/.test(value)) return false;
+  const check = Number.parseInt(value[9], 10);
+  const sum = Array.from({ length: 9 }, (_, i) => Number.parseInt(value[i], 10) * (10 - i)).reduce(
+    (a, b) => a + b,
+    0
+  );
+  const remainder = sum % 11;
+  if (remainder < 2) return check === remainder;
+  return check === 11 - remainder;
+}
+
 export function capitalizeFirst(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
+
+export {
+  formatRemainingUntilExpiry,
+  getListingExpiryDisplay,
+  type ListingExpiryDisplay,
+} from './listing-expiry';
+
+export { resolveListingMediaPath } from './listing-media-path';
+
+export {
+  parseMyListingsCreatedAtSort,
+  toggleMyListingsCreatedAtSort,
+} from './my-listings-sort';

@@ -1,6 +1,60 @@
 @import "tailwindcss";
 @config "../../tailwind.config.ts";
 
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+  src: url("/fonts/vazir/Vazir-Thin-FD-WOL.woff2") format("woff2"),
+    url("/fonts/vazir/Vazir-Thin-FD-WOL.woff") format("woff"),
+    url("/fonts/vazir/Vazir-Thin-FD-WOL.ttf") format("truetype"),
+    url("/fonts/vazir/Vazir-Thin-FD-WOL.eot");
+}
+
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/vazir/Vazir-Light-FD-WOL.woff2") format("woff2"),
+    url("/fonts/vazir/Vazir-Light-FD-WOL.woff") format("woff"),
+    url("/fonts/vazir/Vazir-Light-FD-WOL.ttf") format("truetype"),
+    url("/fonts/vazir/Vazir-Light-FD-WOL.eot");
+}
+
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/vazir/Vazir-FD-WOL.woff2") format("woff2"), url("/fonts/vazir/Vazir-FD-WOL.woff")
+    format("woff"), url("/fonts/vazir/Vazir-FD-WOL.ttf") format("truetype"),
+    url("/fonts/vazir/Vazir-FD-WOL.eot");
+}
+
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/vazir/Vazir-Medium-FD-WOL.woff2") format("woff2"),
+    url("/fonts/vazir/Vazir-Medium-FD-WOL.woff") format("woff"),
+    url("/fonts/vazir/Vazir-Medium-FD-WOL.ttf") format("truetype"),
+    url("/fonts/vazir/Vazir-Medium-FD-WOL.eot");
+}
+
+@font-face {
+  font-family: "Vazir";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/vazir/Vazir-Bold-FD-WOL.woff2") format("woff2"),
+    url("/fonts/vazir/Vazir-Bold-FD-WOL.woff") format("woff"),
+    url("/fonts/vazir/Vazir-Bold-FD-WOL.ttf") format("truetype"),
+    url("/fonts/vazir/Vazir-Bold-FD-WOL.eot");
+}
+
 @layer base {
   :root {
     --background: 228 33% 98%;
@@ -9,10 +63,10 @@
     --card-foreground: 0 0% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 10%;
-    --primary: 248 79% 67%;
+    --primary: 25 95% 53%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 172 100% 38%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 214 32% 96%;
+    --secondary-foreground: 0 0% 10%;
     --muted: 214 32% 91%;
     --muted-foreground: 215 16% 43%;
     --accent: 214 32% 91%;
@@ -21,7 +75,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 210 40% 96%;
-    --ring: 248 79% 67%;
+    --ring: 25 95% 53%;
     --radius: 1rem;
   }
 
@@ -32,9 +86,9 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 248 79% 67%;
+    --primary: 25 95% 53%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 172 100% 38%;
+    --secondary: 217 32% 14%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
     --muted-foreground: 215 20.2% 65.1%;
@@ -44,7 +98,7 @@
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 248 79% 67%;
+    --ring: 25 95% 53%;
   }
 }
 
@@ -53,8 +107,100 @@
     border-color: hsl(var(--border));
   }
 
+  html {
+    /* Increase rem-based Tailwind text sizing by ~1px globally. */
+    font-size: 15px;
+  }
+
   body {
-    background-color: hsl(var(--background));
+    background-color: #eee;
     color: hsl(var(--foreground));
+    font-family: "Vazir", sans-serif !important;
+    font-variant-numeric: normal;
+  }
+}
+
+@layer components {
+  /** ستون فیلتر کاتالوگ: اسکرول عمودی بدون نمایش اسکرول‌بار */
+  .filter-aside-no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .filter-aside-no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  /** اسکرول‌بار نازک و کم‌رنگ برای ناحیهٔ درخت دسته در فیلتر کاتالوگ */
+  .category-filter-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.32) transparent;
+  }
+
+  .category-filter-scroll::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .category-filter-scroll::-webkit-scrollbar-track {
+    margin-block: 10px;
+    background: transparent;
+  }
+
+  .category-filter-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: hsl(var(--muted-foreground) / 0.28);
+  }
+
+  .category-filter-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.42);
+  }
+
+  /** اسکرول‌بار خیلی نازک برای ستون نتایج آگهی‌ها (کاتالوگ) */
+  .listings-results-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.28) transparent;
+  }
+
+  .listings-results-scroll::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .listings-results-scroll::-webkit-scrollbar-track {
+    margin-block: 6px;
+    background: transparent;
+  }
+
+  .listings-results-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: hsl(var(--muted-foreground) / 0.26);
+  }
+
+  .listings-results-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.4);
+  }
+
+  /** اسکرول‌بار نازک برای سکشن مطالب مرتبط مقاله */
+  .blog-related-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+  }
+
+  .blog-related-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .blog-related-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .blog-related-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: hsl(var(--muted-foreground) / 0.3);
+  }
+
+  .blog-related-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: hsl(var(--muted-foreground) / 0.45);
   }
 }

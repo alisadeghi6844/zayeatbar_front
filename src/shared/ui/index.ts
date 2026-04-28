@@ -2,5 +2,8 @@ export * from './button';
 export * from './badge';
 export * from './card';
 export * from './input';
+export * from './search-input';
 export * from './label';
+export * from './modal';
 export * from './toast';
+export * from './textarea';

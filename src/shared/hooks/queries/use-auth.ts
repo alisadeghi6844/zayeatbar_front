@@ -1,66 +1,134 @@
-import { QUERY_KEYS } from '@/constants';
+import { QUERY_KEYS, ROUTES } from '@/constants';
 import { useToast } from '@/hooks';
 import { AuthService } from '@/services';
 import { useAuthStore } from '@/store';
-import type { LoginForm, RegisterForm, User } from '@/types';
+import type { CompleteProfilePayload, OtpTokensResponse, User } from '@/types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 
-interface ApiError {
+interface AxiosApiError {
+  code?: string;
+  message?: string;
   response?: {
+    status?: number;
     data?: {
       message?: string;
+      errors?: string[];
     };
   };
 }
 
-export const useLogin = () => {
-  const { login } = useAuthStore();
+function extractMessage(error: AxiosApiError, fallback: string): string {
+  return error.response?.data?.message ?? fallback;
+}
+
+function shouldInvalidateAuthSession(error: AxiosApiError): boolean {
+  const status = error.response?.status;
+  // فقط در خطاهای مشخص احراز هویت، وضعیت session را invalidate کنیم.
+  // اگر `GET /me` به هر دلیل پاسخ ندهد (network/timeout)، طبق درخواست شما توکن‌ها را پاک نکنیم.
+  return status === 401 || status === 403;
+}
+
+export const useSendOtp = () => {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: (credentials: LoginForm) => AuthService.login(credentials),
-    onSuccess: (response) => {
-      if (response.success) {
-        login(response.data.user, response.data.token);
-        toast({
-          title: 'Welcome back!',
-          description: 'You have been successfully logged in.',
-        });
-      }
-    },
-    onError: (error: ApiError) => {
-      toast({
-        title: 'Login failed',
-        description: error.response?.data?.message || 'An error occurred during login.',
-        variant: 'destructive',
-      });
+    mutationFn: (phone: string) => AuthService.sendOtp(phone),
+    onError: (error: AxiosApiError) => {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      const msg =
+        status === 429
+          ? 'لطفاً ۶۰ ثانیه صبر کنید و مجدداً درخواست دهید.'
+          : extractMessage(error, 'خطا در ارسال کد. لطفاً دوباره تلاش کنید.');
+      toast({ title: 'خطا', description: msg, variant: 'destructive' });
     },
   });
 };
 
-export const useRegister = () => {
-  const { login } = useAuthStore();
+export const useVerifyOtp = () => {
+  const { setTokens } = useAuthStore();
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: (userData: RegisterForm) => AuthService.register(userData),
-    onSuccess: (response) => {
-      if (response.success) {
-        login(response.data.user, response.data.token);
-        toast({
-          title: 'Account created!',
-          description: 'Welcome to our marketplace platform.',
-        });
-      }
+    mutationFn: ({ phone, code }: { phone: string; code: string }) =>
+      AuthService.verifyOtp(phone, code),
+    onSuccess: (response: OtpTokensResponse) => {
+      setTokens(response.accessToken, response.refreshToken);
     },
-    onError: (error: ApiError) => {
-      toast({
-        title: 'Registration failed',
-        description: error.response?.data?.message || 'An error occurred during registration.',
-        variant: 'destructive',
-      });
+    onError: (error: AxiosApiError) => {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      const msg =
+        status === 429
+          ? 'تعداد تلاش‌ها بیش از حد مجاز است. لطفاً کد جدید دریافت کنید.'
+          : extractMessage(error, 'کد وارد شده نادرست یا منقضی است.');
+      toast({ title: 'خطا در تأیید کد', description: msg, variant: 'destructive' });
     },
   });
+};
+
+export const useCompleteProfile = () => {
+  const { tempToken, setTokens, clearTempToken, setUser } = useAuthStore();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: (data: CompleteProfilePayload) => {
+      if (!tempToken) throw new Error('توکن موقت یافت نشد. لطفاً دوباره وارد شوید.');
+      return AuthService.completeProfile(data, tempToken);
+    },
+    onSuccess: async (response) => {
+      setTokens(response.accessToken, response.refreshToken);
+      clearTempToken();
+      try {
+        const me = await AuthService.getMe();
+        setUser(me);
+        queryClient.setQueryData([QUERY_KEYS.USER, 'me'], me);
+      } catch {
+        // user data will be fetched later via useMe
+      }
+    },
+    onError: (error: AxiosApiError) => {
+      const status = (error as { response?: { status?: number } }).response?.status;
+      const msg =
+        status === 401
+          ? 'جلسه منقضی شده است. لطفاً دوباره وارد شوید.'
+          : status === 409
+            ? 'این شماره قبلاً ثبت‌نام کرده است.'
+            : extractMessage(error, 'خطا در ثبت اطلاعات. لطفاً دوباره تلاش کنید.');
+      toast({ title: 'خطا', description: msg, variant: 'destructive' });
+    },
+  });
+};
+
+export const useMe = () => {
+  const { isAuthenticated, invalidateAuthState, setUser } = useAuthStore();
+
+  const query = useQuery({
+    queryKey: [QUERY_KEYS.USER, 'me'],
+    queryFn: AuthService.getMe,
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+    select: (user): User => ({
+      ...user,
+      firstName: user.firstName?.trim() || '',
+      lastName: user.lastName?.trim() || '',
+    }),
+  });
+
+  useEffect(() => {
+    if (query.data) setUser(query.data);
+  }, [query.data, setUser]);
+
+  useEffect(() => {
+    if (!query.error) return;
+    const error = query.error as AxiosApiError;
+    if (shouldInvalidateAuthSession(error)) {
+      invalidateAuthState();
+    }
+  }, [query.error, invalidateAuthState]);
+
+  return query;
 };
 
 export const useLogout = () => {
@@ -72,15 +140,10 @@ export const useLogout = () => {
     mutationFn: AuthService.logout,
     onSuccess: () => {
       logout();
-      // Clear all cached data on logout
       queryClient.clear();
-      toast({
-        title: 'Logged out',
-        description: 'You have been successfully logged out.',
-      });
+      toast({ title: 'خارج شدید', description: 'با موفقیت از حساب خارج شدید.' });
     },
     onError: () => {
-      // Even if the API call fails, we should logout locally
       logout();
       queryClient.clear();
     },
@@ -88,14 +151,25 @@ export const useLogout = () => {
 };
 
 export const useProfile = () => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, invalidateAuthState } = useAuthStore();
 
-  return useQuery({
+  const query = useQuery({
     queryKey: [QUERY_KEYS.USER, 'profile'],
     queryFn: AuthService.getProfile,
     enabled: isAuthenticated,
-    staleTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 10 * 60 * 1000,
+    retry: false,
   });
+
+  useEffect(() => {
+    if (!query.error) return;
+    const error = query.error as AxiosApiError;
+    if (shouldInvalidateAuthSession(error)) {
+      invalidateAuthState();
+    }
+  }, [query.error, invalidateAuthState]);
+
+  return query;
 };
 
 export const useUpdateProfile = () => {
@@ -109,16 +183,13 @@ export const useUpdateProfile = () => {
       if (response.success) {
         setUser(response.data);
         queryClient.setQueryData([QUERY_KEYS.USER, 'profile'], response);
-        toast({
-          title: 'Profile updated',
-          description: 'Your profile has been successfully updated.',
-        });
+        toast({ title: 'پروفایل بروزرسانی شد', description: 'اطلاعات شما با موفقیت ذخیره شد.' });
       }
     },
-    onError: (error: ApiError) => {
+    onError: (error: AxiosApiError) => {
       toast({
-        title: 'Update failed',
-        description: error.response?.data?.message || 'Failed to update profile.',
+        title: 'خطا در بروزرسانی',
+        description: extractMessage(error, 'بروزرسانی پروفایل ناموفق بود.'),
         variant: 'destructive',
       });
     },
@@ -132,15 +203,12 @@ export const useChangePassword = () => {
     mutationFn: (data: { currentPassword: string; newPassword: string }) =>
       AuthService.changePassword(data),
     onSuccess: () => {
-      toast({
-        title: 'Password changed',
-        description: 'Your password has been successfully updated.',
-      });
+      toast({ title: 'رمز عبور تغییر کرد', description: 'رمز عبور با موفقیت بروزرسانی شد.' });
     },
-    onError: (error: ApiError) => {
+    onError: (error: AxiosApiError) => {
       toast({
-        title: 'Password change failed',
-        description: error.response?.data?.message || 'Failed to change password.',
+        title: 'خطا در تغییر رمز',
+        description: extractMessage(error, 'تغییر رمز عبور ناموفق بود.'),
         variant: 'destructive',
       });
     },

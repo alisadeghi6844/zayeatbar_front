@@ -1,47 +1,103 @@
-import { API_BASE_URL, STORAGE_KEYS } from '@/constants';
+import { API_BASE_URL, COOKIE_KEYS, ROUTES } from '@/constants';
 import { useAuthStore } from '@/store';
 import axios, { type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from 'axios';
 
-// Create axios instance
+function getCookieValue(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const encodedName = `${encodeURIComponent(name)}=`;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const cookie = part.trim();
+    if (cookie.startsWith(encodedName)) {
+      return decodeURIComponent(cookie.slice(encodedName.length));
+    }
+  }
+  return null;
+}
+
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Request interceptor to add auth token
+let isRefreshing = false;
+type QueueItem = { resolve: (token: string) => void; reject: (error: unknown) => void };
+let failedQueue: QueueItem[] = [];
+
+const processQueue = (error: unknown, token: string | null = null) => {
+  for (const item of failedQueue) {
+    if (error) item.reject(error);
+    else if (token) item.resolve(token);
+    else item.reject(new Error('Missing refreshed token'));
+  }
+  failedQueue = [];
+};
+
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (!config.headers.Authorization) {
+      const token = getCookieValue(COOKIE_KEYS.ACCESS_TOKEN);
+      if (token) config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Response interceptor to handle errors
 api.interceptors.response.use(
-  (response: AxiosResponse) => {
-    return response;
-  },
-  (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid
-      useAuthStore.getState().logout();
-      localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
-      window.location.href = '/auth/login';
+  (response: AxiosResponse) => response,
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url?.includes('/auth/refresh')
+    ) {
+      if (isRefreshing) {
+        return new Promise<string>((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        }).then((token) => {
+          originalRequest.headers.Authorization = `Bearer ${token}`;
+          return api(originalRequest);
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const storedRefreshToken = getCookieValue(COOKIE_KEYS.REFRESH_TOKEN);
+
+      if (!storedRefreshToken) {
+        useAuthStore.getState().logout();
+        if (typeof window !== 'undefined') window.location.href = ROUTES.LOGIN;
+        return Promise.reject(error);
+      }
+
+      try {
+        const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, {
+          refreshToken: storedRefreshToken,
+        });
+        const newAccessToken: string = data.accessToken;
+        useAuthStore.getState().setToken(newAccessToken);
+        processQueue(null, newAccessToken);
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+        return api(originalRequest);
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        useAuthStore.getState().logout();
+        if (typeof window !== 'undefined') window.location.href = ROUTES.LOGIN;
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
+
     return Promise.reject(error);
   }
 );
 
-// Generic API handler functions
 export const ApiHandler = {
   async get<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
     const response = await api.get<T>(url, config);

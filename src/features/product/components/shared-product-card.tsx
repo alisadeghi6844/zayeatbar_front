@@ -1,7 +1,7 @@
+import { ROUTES } from '@/constants';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
-import { ROUTES } from '@/constants';
 import { Car, Clock4, Hash, Plane, ShieldCheck, ShoppingCart, Zap } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';

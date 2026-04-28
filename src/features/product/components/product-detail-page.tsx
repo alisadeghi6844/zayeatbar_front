@@ -1,10 +1,10 @@
 'use client';
 
+import { Container } from '@/components/layout';
+import { ROUTES } from '@/constants';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
-import { Container } from '@/components/layout';
-import { ROUTES } from '@/constants';
 import { cn } from '@/utils';
 import {
   Award,
@@ -191,7 +191,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
             <div className="mb-6 p-4 sm:p-5 rounded-2xl border border-green-500/20 bg-green-500/5 flex flex-col sm:flex-row gap-4 sm:items-start">
               <CheckCircle2 className="h-6 w-6 sm:h-7 sm:w-7 text-green-600 shrink-0 mt-0.5" />
               <div className="flex-1">
-                <h2 className="text-base font-bold text-green-700">سازگاری کامل با خودروی شما تایید شد</h2>
+                <h2 className="text-base font-bold text-green-700">
+                  سازگاری کامل با خودروی شما تایید شد
+                </h2>
                 <p className="text-sm mt-1 text-foreground">
                   این قطعه به صورت ۱۰۰٪ با <strong>BMW X5 xDrive40i 2021</strong> همخوانی دارد.
                 </p>
@@ -285,13 +287,13 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
           <div className="p-5 sm:p-8 lg:p-12 leading-8 text-foreground">
             <h3 className="text-xl font-extrabold mb-5">چراغ جلو لیزری اورجینال BMW X5 (G05)</h3>
             <p>
-              این چراغ جلو با تکنولوژی Laserlight بی‌ام‌و، بالاترین سطح ایمنی و روشنایی را در
-              رانندگی شب فراهم می‌کند. قطعه کاملاً اورجینال و ساخت آلمان بوده و مستقیم از شبکه
-              تامین‌کنندگان رسمی BMW در امارات خریداری و وارد می‌شود.
+              این چراغ جلو با تکنولوژی Laserlight بی‌ام‌و، بالاترین سطح ایمنی و روشنایی را در رانندگی
+              شب فراهم می‌کند. قطعه کاملاً اورجینال و ساخت آلمان بوده و مستقیم از شبکه تامین‌کنندگان
+              رسمی BMW در امارات خریداری و وارد می‌شود.
             </p>
             <p className="mt-4">
-              تکنولوژی لیزری BMW برد روشنایی را تا ۵۰۰ متر افزایش می‌دهد و دارای سیستم تطبیقی
-              هوشمند (Adaptive) جهت جلوگیری از خیرگی رانندگان مقابل است.
+              تکنولوژی لیزری BMW برد روشنایی را تا ۵۰۰ متر افزایش می‌دهد و دارای سیستم تطبیقی هوشمند
+              (Adaptive) جهت جلوگیری از خیرگی رانندگان مقابل است.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-8">
@@ -321,7 +323,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
               <FileSearch className="h-7 w-7 sm:h-8 sm:w-8" />
             </div>
             <div>
-              <h3 className="text-xl sm:text-2xl font-extrabold">این قطعه مناسب خودروی شما نیست؟</h3>
+              <h3 className="text-xl sm:text-2xl font-extrabold">
+                این قطعه مناسب خودروی شما نیست؟
+              </h3>
               <p className="text-sm sm:text-[15px] text-muted-foreground mt-2">
                 فرم درخواست تخصصی را پر کنید تا کارشناسان ما قطعه دقیق مورد نیازتان را استعلام
                 بگیرند.
@@ -345,7 +349,9 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
                   <Image src={item.image} alt={item.title} fill className="object-contain p-3" />
                 </div>
                 <div className="p-4">
-                  <h3 className="font-bold text-sm leading-6 line-clamp-2 min-h-12">{item.title}</h3>
+                  <h3 className="font-bold text-sm leading-6 line-clamp-2 min-h-12">
+                    {item.title}
+                  </h3>
                   <div className="text-primary text-base font-extrabold mt-3">{item.price}</div>
                   <Button variant="outline" asChild className="w-full mt-4">
                     <Link href={ROUTES.PRODUCT_DETAIL(item.id)}>مشاهده</Link>

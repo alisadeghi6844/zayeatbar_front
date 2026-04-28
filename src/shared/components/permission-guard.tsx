@@ -1,4 +1,4 @@
-import { usePermission } from '@/hooks';
+import { usePermission } from '@/hooks/use-permission';
 import type { Permission, Role } from '@/types';
 import type React from 'react';
 

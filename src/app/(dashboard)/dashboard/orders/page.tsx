@@ -16,7 +16,7 @@ export default function OrdersPage() {
       }
     >
       <div className="space-y-6">
-        <PageHeader title="Orders" description="View and manage customer orders" />
+        <PageHeader title="Orders" description="Track your purchases or your store orders" />
 
         <Card>
           <CardHeader>

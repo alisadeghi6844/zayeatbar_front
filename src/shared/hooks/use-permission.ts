@@ -8,44 +8,39 @@ export const usePermission = () => {
 
   const checkPermission = useMemo(() => {
     return (permission: Permission): boolean => {
-      if (!user) return false;
+      if (!user || !user.role) return false;
       return hasPermission(user.role, permission);
     };
   }, [user]);
 
   const checkRole = useMemo(() => {
     return (role: Role): boolean => {
-      if (!user) return false;
+      if (!user || !user.role) return false;
       return user.role === role;
     };
   }, [user]);
 
   const checkAnyRole = useMemo(() => {
     return (roles: Role[]): boolean => {
-      if (!user) return false;
+      if (!user || !user.role) return false;
       return roles.includes(user.role);
     };
   }, [user]);
 
-  const isAdmin = useMemo(() => {
-    return checkRole(Role.ADMIN);
+  const isBuyer = useMemo(() => {
+    return checkRole(Role.BUYER);
   }, [checkRole]);
 
   const isSeller = useMemo(() => {
     return checkRole(Role.SELLER);
   }, [checkRole]);
 
-  const isUser = useMemo(() => {
-    return checkRole(Role.USER);
-  }, [checkRole]);
-
   return {
     checkPermission,
     checkRole,
     checkAnyRole,
-    isAdmin,
+    isBuyer,
     isSeller,
-    isUser,
     user,
   };
 };

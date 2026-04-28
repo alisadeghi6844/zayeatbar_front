@@ -1,15 +1,10 @@
-import { Container } from '@/components/layout';
+import { PublicHeader } from '@/features/layout/components/public-header';
 
-export default function AuthLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <Container size="sm">
-        <div className="w-full max-w-md mx-auto">{children}</div>
-      </Container>
+    <div className="min-h-screen bg-background">
+      <PublicHeader />
+      {children}
     </div>
   );
 }
