@@ -1,15 +1,18 @@
 import { cn } from '@/utils';
-import ReactSelect, { type Props as ReactSelectProps } from 'react-select';
+import ReactSelect, { type OnChangeValue, type Props as ReactSelectProps } from 'react-select';
 
 export type SelectOption<TValue extends string = string> = { value: TValue; label: string };
 
-type AppSelectProps<TValue extends string> = Omit<
-  ReactSelectProps<SelectOption<TValue>, false>,
-  'isMulti' | 'options' | 'value' | 'onChange'
+type AppSelectProps<TValue extends string, IsMulti extends boolean = false> = Omit<
+  ReactSelectProps<SelectOption<TValue>, IsMulti>,
+  'options' | 'value' | 'onChange'
 > & {
   options: SelectOption<TValue>[];
-  value: SelectOption<TValue> | null;
-  onChange: (value: SelectOption<TValue> | null) => void;
+  value: IsMulti extends true ? SelectOption<TValue>[] : SelectOption<TValue> | null;
+  onChange: (
+    value: IsMulti extends true ? SelectOption<TValue>[] : SelectOption<TValue> | null
+  ) => void;
+  isMulti?: IsMulti;
   invalid?: boolean;
   errorMessage?: string;
   containerClassName?: string;
@@ -25,7 +28,7 @@ type AppSelectProps<TValue extends string> = Omit<
   controlPointer?: boolean;
 };
 
-export function AppSelect<TValue extends string>({
+export function AppSelect<TValue extends string, IsMulti extends boolean = false>({
   className,
   options,
   value,
@@ -40,13 +43,17 @@ export function AppSelect<TValue extends string>({
   dense = false,
   menuPortalTarget,
   controlPointer = false,
+  isMulti,
   ...props
-}: AppSelectProps<TValue>) {
+}: AppSelectProps<TValue, IsMulti>) {
   const compactDense = compact && dense;
   const controlText = compact ? (compactDense ? 'text-[11px]' : 'text-sm') : 'text-[15px]';
   const valueText = compact ? (compactDense ? 'text-[11px]' : 'text-sm') : 'text-[15px]';
   const menuItemText = compactDense ? 'text-[12px] py-1.5' : 'text-[15px] py-2';
   const emptyText = compactDense ? 'text-[12px]' : 'text-[15px]';
+  const handleChange = (next: OnChangeValue<SelectOption<TValue>, IsMulti>) => {
+    onChange(next as IsMulti extends true ? SelectOption<TValue>[] : SelectOption<TValue> | null);
+  };
 
   return (
     <div className={cn('w-full space-y-1', containerClassName)}>
@@ -54,16 +61,24 @@ export function AppSelect<TValue extends string>({
         {...props}
         options={options}
         value={value}
-        onChange={(next) => onChange(next)}
+        onChange={handleChange}
         placeholder={placeholder}
         isDisabled={isDisabled}
         isLoading={isLoading}
         menuPortalTarget={menuPortalTarget ?? undefined}
         menuPosition={menuPortalTarget ? 'fixed' : undefined}
-        styles={menuPortalTarget ? { menuPortal: (base) => ({ ...base, zIndex: 200 }) } : undefined}
+        styles={
+          menuPortalTarget
+            ? {
+                menuPortal: (base) => ({ ...base, zIndex: 3000 }),
+                menu: (base) => ({ ...base, zIndex: 3000 }),
+              }
+            : undefined
+        }
         isRtl
         unstyled
         className={cn('w-full', className)}
+        isMulti={isMulti}
         classNames={{
           control: (state) =>
             cn(
@@ -73,7 +88,12 @@ export function AppSelect<TValue extends string>({
                 : controlPointer
                   ? 'cursor-pointer'
                   : 'cursor-text',
-              compact ? cn('h-10 min-h-[2.5rem] rounded-md', controlText) : cn('h-12', controlText),
+              compact
+                ? cn(
+                    'h-10 min-h-[2.5rem] rounded-md md:max-[998px]:h-9 md:max-[998px]:min-h-[2.25rem]',
+                    controlText
+                  )
+                : cn('h-12 md:max-[998px]:h-10', controlText),
               invalid
                 ? 'border-destructive bg-destructive/10 text-destructive'
                 : compact
@@ -101,8 +121,8 @@ export function AppSelect<TValue extends string>({
           input: () =>
             cn(invalid ? 'text-destructive' : 'text-foreground', compactDense && 'text-[11px]'),
           indicatorsContainer: () => 'flex items-center gap-1',
-          dropdownIndicator: () => 'text-muted-foreground px-1',
-          clearIndicator: () => 'text-muted-foreground px-1',
+          dropdownIndicator: () => 'cursor-pointer text-muted-foreground px-1',
+          clearIndicator: () => 'cursor-pointer text-muted-foreground px-1',
           indicatorSeparator: () => 'hidden',
           menu: () =>
             'mt-2 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-md z-50',
@@ -116,6 +136,18 @@ export function AppSelect<TValue extends string>({
             ),
           noOptionsMessage: () => cn('px-3 py-2 text-muted-foreground', emptyText),
           loadingMessage: () => cn('px-3 py-2 text-muted-foreground', emptyText),
+          multiValue: () =>
+            cn(
+              'my-1 flex shrink-0 items-center gap-0.5 rounded-md bg-muted/90 text-foreground',
+              compact ? 'py-0.5 pe-1 ps-2 text-sm' : 'py-1 pe-1 ps-2'
+            ),
+          multiValueLabel: () =>
+            cn(compactDense ? 'text-[11px] font-semibold' : 'text-sm font-semibold'),
+          multiValueRemove: () =>
+            cn(
+              'flex cursor-pointer items-center justify-center rounded p-1 text-muted-foreground transition-colors',
+              'hover:bg-destructive/15 hover:text-destructive'
+            ),
         }}
       />
       {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}

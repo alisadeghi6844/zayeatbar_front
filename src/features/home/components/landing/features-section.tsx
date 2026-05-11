@@ -30,20 +30,27 @@ const FEATURES: Feature[] = [
 
 export function FeaturesSection() {
   return (
-    <section className="py-12 bg-background">
-      <div className="w-full max-w-[1280px] mx-auto px-6">
-        <h2 className="text-[28px] font-extrabold text-foreground text-right mb-12">
+    <section className="bg-background py-8 max-sm:py-5 md:py-12">
+      <div className="mx-auto w-full max-w-[1280px] px-6 max-sm:px-3">
+        <h2 className="mb-12 text-right text-[28px] font-extrabold text-foreground max-sm:mb-4 max-sm:text-[18px]">
           ابزارهای هوشمند تجارت صنعتی
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 gap-8 max-sm:gap-2.5 sm:grid-cols-2 md:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, description }) => (
-            <div key={title} className="p-8 bg-card border border-border rounded-lg text-right">
-              <div className="w-12 h-12 bg-muted rounded-xl flex items-center justify-center mb-6 text-primary">
-                <Icon className="h-6 w-6" />
+            <div
+              key={title}
+              className="rounded-lg border border-border bg-card p-8 text-right max-sm:rounded-md max-sm:p-3"
+            >
+              <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-primary max-sm:mb-3 max-sm:h-8 max-sm:w-8 max-sm:rounded-md">
+                <Icon className="h-6 w-6 max-sm:h-4 max-sm:w-4" />
               </div>
-              <h3 className="text-lg font-bold text-foreground mb-3">{title}</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">{description}</p>
+              <h3 className="mb-3 text-lg font-bold text-foreground max-sm:mb-1.5 max-sm:text-[13px]">
+                {title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground max-sm:text-[11px] max-sm:leading-5">
+                {description}
+              </p>
             </div>
           ))}
         </div>

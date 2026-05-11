@@ -9,6 +9,13 @@ import { config } from '@/config';
 export const metadata: Metadata = {
   title: config.app.name.fa,
   description: config.app.description.fa,
+  other: {
+    enamad: '43610010',
+  },
+  icons: {
+    icon: config.branding.faviconPath,
+    shortcut: config.branding.faviconPath,
+  },
 };
 
 export default function RootLayout({

@@ -7,6 +7,7 @@ import { ProvinceCitySelect } from '@/shared/components/common/province-city-sel
 import { useAuthStore } from '@/store';
 import { UserType } from '@/types';
 import { Input } from '@/ui/input';
+import { Textarea } from '@/ui/textarea';
 import { cn } from '@/utils/cn';
 import { ArrowLeft, Box, Building, Building2, CheckCircle2, User } from 'lucide-react';
 import Link from 'next/link';
@@ -42,6 +43,7 @@ export const OnboardingForm = () => {
   const [jobRole, setJobRole] = useState('');
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
+  const [profileDescription, setProfileDescription] = useState('');
   const redirectParam = searchParams.get('redirect') || '';
   const redirectTarget =
     redirectParam.startsWith('/') && !redirectParam.startsWith('/auth')
@@ -84,6 +86,7 @@ export const OnboardingForm = () => {
           companyName: companyName.trim(),
           role: jobRole.trim(),
         }),
+        ...(profileDescription.trim() ? { description: profileDescription.trim() } : {}),
       });
       router.push(redirectTarget);
     } catch {
@@ -273,6 +276,21 @@ export const OnboardingForm = () => {
               onCityChange={setCity}
               provinceValid={provinceValid}
               cityValid={cityValid}
+            />
+          </div>
+
+          <div className="mt-8">
+            <SectionTitle>معرفی کوتاه (اختیاری)</SectionTitle>
+            <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
+              در صورت تمایل درباره فعالیت خود بنویسید؛ برای ادامه و احراز سطح ۲ لازم نیست.
+            </p>
+            <Textarea
+              id="onboarding-description"
+              value={profileDescription}
+              onChange={(e) => setProfileDescription(e.target.value)}
+              placeholder="متن را بعداً هم از حساب کاربری می‌توانید ویرایش کنید."
+              className={cn(inputBase, 'min-h-[100px] resize-y py-3')}
+              maxLength={4000}
             />
           </div>
 

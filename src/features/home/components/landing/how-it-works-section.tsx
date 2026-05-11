@@ -50,25 +50,29 @@ const PERSIAN_NUMS = ['۱', '۲', '۳', '۴', '۵'];
 
 function HowItWorksPanel({ icon, iconBg, iconColor, title, steps }: PanelProps) {
   return (
-    <div className="bg-card border border-border rounded-lg p-10">
-      <div className="flex items-center gap-4 mb-8 pb-4 border-b border-muted">
+    <div className="rounded-lg border border-border bg-card p-10 max-sm:rounded-md max-sm:p-4">
+      <div className="mb-8 flex items-center gap-4 border-b border-muted pb-4 max-sm:mb-4 max-sm:gap-2.5 max-sm:pb-2.5">
         <div
-          className={`w-10 h-10 rounded-lg flex items-center justify-center ${iconBg} ${iconColor}`}
+          className={`flex h-10 w-10 items-center justify-center rounded-lg ${iconBg} ${iconColor} max-sm:h-8 max-sm:w-8 max-sm:rounded-md`}
         >
           {icon}
         </div>
-        <h3 className="text-xl font-bold text-foreground">{title}</h3>
+        <h3 className="text-xl font-bold text-foreground max-sm:text-[15px]">{title}</h3>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 max-sm:gap-3.5">
         {steps.map((step, i) => (
-          <div key={step.title} className="flex items-start gap-4">
-            <div className="w-8 h-8 rounded-full bg-muted text-foreground flex items-center justify-center text-sm font-bold shrink-0">
+          <div key={step.title} className="flex items-start gap-4 max-sm:gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-bold text-foreground max-sm:h-6 max-sm:w-6 max-sm:text-[11px]">
               {PERSIAN_NUMS[i]}
             </div>
             <div>
-              <h4 className="text-base font-semibold text-foreground mb-1">{step.title}</h4>
-              <p className="text-sm text-muted-foreground">{step.description}</p>
+              <h4 className="mb-1 text-base font-semibold text-foreground max-sm:mb-0.5 max-sm:text-[13px]">
+                {step.title}
+              </h4>
+              <p className="text-sm text-muted-foreground max-sm:text-[11px] max-sm:leading-5">
+                {step.description}
+              </p>
             </div>
           </div>
         ))}
@@ -79,18 +83,18 @@ function HowItWorksPanel({ icon, iconBg, iconColor, title, steps }: PanelProps) 
 
 export function HowItWorksSection() {
   return (
-    <section className="py-12 bg-background">
-      <div className="w-full max-w-[1280px] mx-auto px-6">
+    <section className="bg-background py-12 max-sm:py-6">
+      <div className="mx-auto w-full max-w-[1280px] px-6 max-sm:px-3">
         <div className="text-center">
-          <h2 className="text-3xl font-extrabold text-foreground mb-4">
+          <h2 className="mb-4 text-3xl font-extrabold text-foreground max-sm:mb-2 max-sm:text-[19px]">
             روند انجام معاملات در پلتفرم
           </h2>
-          <p className="text-base text-muted-foreground max-w-[600px] mx-auto">
+          <p className="mx-auto max-w-[600px] text-base text-muted-foreground max-sm:text-[12px]">
             مراحل ساده، سریع و امن برای خریداران و فروشندگان صنعتی
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mt-12">
+        <div className="mt-12 grid grid-cols-1 gap-12 max-sm:mt-5 max-sm:gap-3 lg:grid-cols-2">
           <HowItWorksPanel
             icon={<Store className="h-6 w-6" />}
             iconBg="bg-orange-50"

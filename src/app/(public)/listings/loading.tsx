@@ -41,6 +41,20 @@ function ListingsCatalogToolbarSkeleton() {
   );
 }
 
+function ListingsCatalogToolbarMobileSkeleton() {
+  return (
+    <BrowseResultsToolbar className="mb-3 max-w-full">
+      <div className="min-w-0 max-w-full flex-1 overflow-hidden ps-1 sm:ps-2" aria-hidden>
+        <div className="flex items-center gap-1.5 overflow-hidden pb-0.5">
+          <div className="h-8 w-[68px] shrink-0 animate-pulse rounded-full border border-border/70 bg-muted/55" />
+          <div className="h-8 w-[94px] shrink-0 animate-pulse rounded-full border border-border/70 bg-muted/45" />
+          <div className="h-8 w-[110px] shrink-0 animate-pulse rounded-full border border-border/70 bg-muted/40" />
+        </div>
+      </div>
+    </BrowseResultsToolbar>
+  );
+}
+
 function ListingsCatalogFiltersSkeleton() {
   return (
     <BrowseCatalogFiltersAside sidebarFooter={<ListingsCatalogSidebarFooter />}>
@@ -74,17 +88,28 @@ export default function ListingsLoading() {
   return (
     <BrowsePageShell className="flex h-full min-h-0 flex-1 flex-col overflow-hidden pt-3 sm:pt-4">
       <BrowseContainer className="flex h-full min-h-0 max-w-[min(100%,1500px)] flex-1 flex-col px-1 sm:px-2 md:px-2.5">
-        <BrowseListingBody
-          className="min-h-0 flex-1 gap-3 lg:gap-4"
-          filters={<ListingsCatalogFiltersSkeleton />}
-          toolbar={<ListingsCatalogToolbarSkeleton />}
-        >
+        <div className="flex min-h-0 flex-1 flex-col lg:hidden">
+          <ListingsCatalogToolbarMobileSkeleton />
           <BrowseResultsGrid>
-            {['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'].map((key) => (
+            {['s1', 's2', 's3', 's4', 's5', 's6'].map((key) => (
               <BrowseListingSkeletonCard key={key} />
             ))}
           </BrowseResultsGrid>
-        </BrowseListingBody>
+        </div>
+
+        <div className="hidden min-h-0 flex-1 lg:flex">
+          <BrowseListingBody
+            className="min-h-0 flex-1 gap-3 lg:gap-4"
+            filters={<ListingsCatalogFiltersSkeleton />}
+            toolbar={<ListingsCatalogToolbarSkeleton />}
+          >
+            <BrowseResultsGrid>
+              {['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'].map((key) => (
+                <BrowseListingSkeletonCard key={key} />
+              ))}
+            </BrowseResultsGrid>
+          </BrowseListingBody>
+        </div>
       </BrowseContainer>
     </BrowsePageShell>
   );

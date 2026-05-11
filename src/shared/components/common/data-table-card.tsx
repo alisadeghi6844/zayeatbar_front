@@ -1,11 +1,10 @@
 'use client';
 
-import { Button } from '@/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/card';
 import { Input } from '@/ui/input';
 import { AppSelect, type SelectOption } from '@/ui/select';
 import { cn } from '@/utils';
-import { ChevronLeft, ChevronRight, Layers3, SlidersHorizontal } from 'lucide-react';
+import { Layers3, SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -30,14 +29,12 @@ export type DataTableCardProps<T extends object> = {
 
   renderTableHead: () => ReactNode;
   renderRow: (item: T) => ReactNode; // should return <tr>...
+  renderCard?: (item: T) => ReactNode;
   getRowKey: (item: T) => string;
 
   tableClassName?: string;
   cardClassName?: string;
 };
-
-/** دکمهٔ قبلی/بعدی: عرض icon-sm (۳۲px) + ۶px */
-const PAGINATION_NAV_BUTTON_CLASS = 'h-8 w-[38px] min-w-[38px] max-w-[38px] shrink-0 px-0';
 
 export function DataTableCard<T extends object>({
   items,
@@ -54,33 +51,25 @@ export function DataTableCard<T extends object>({
   itemNoun = 'آیتم',
   renderTableHead,
   renderRow,
+  renderCard,
   getRowKey,
   tableClassName,
   cardClassName,
 }: DataTableCardProps<T>) {
   const [query, setQuery] = useState('');
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [page, setPage] = useState(1);
-  const skipPaginationScrollRef = useRef(true);
+  const [visibleCount, setVisibleCount] = useState(defaultPageSize);
   const [pageSizeMenuPortal, setPageSizeMenuPortal] = useState<HTMLElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setPageSizeMenuPortal(document.body);
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Reset page on data/filter change
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Reset visible count on data/filter change
   useEffect(() => {
-    setPage(1);
+    setVisibleCount(pageSize);
   }, [items, query, pageSize]);
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Scroll to top on page change
-  useEffect(() => {
-    if (skipPaginationScrollRef.current) {
-      skipPaginationScrollRef.current = false;
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [page]);
 
   const filteredItems = useMemo(() => {
     if (!getSearchText) return items;
@@ -89,9 +78,8 @@ export function DataTableCard<T extends object>({
     return items.filter((item) => getSearchText(item).toLowerCase().includes(q));
   }, [items, query, getSearchText]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / pageSize));
-  const currentPage = Math.min(page, totalPages);
-  const pageItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageItems = filteredItems.slice(0, visibleCount);
+  const hasMoreItems = pageItems.length < filteredItems.length;
 
   const pageSizeValue = useMemo(() => {
     return (
@@ -100,6 +88,22 @@ export function DataTableCard<T extends object>({
       pageSizeOptions[0]
     );
   }, [pageSize, pageSizeOptions]);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMoreItems) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.some((entry) => entry.isIntersecting);
+        if (hit) {
+          setVisibleCount((prev) => Math.min(prev + pageSize, filteredItems.length));
+        }
+      },
+      { root: null, rootMargin: '200px 0px 0px 0px', threshold: 0 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMoreItems, filteredItems.length, pageSize]);
 
   return (
     <Card
@@ -131,38 +135,55 @@ export function DataTableCard<T extends object>({
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="overflow-x-auto">
-          <table className={cn('w-full min-w-[840px] text-right', tableClassName)}>
-            <thead className="border-b border-border bg-secondary/50">{renderTableHead()}</thead>
-            <tbody>
-              {pageItems.length === 0 ? (
-                <tr>
-                  <td colSpan={emptyColSpan}>
-                    <div className="flex flex-col items-center px-4 py-16 text-center">
-                      <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-secondary text-muted-foreground">
-                        <Layers3 className="size-6" />
+        {renderCard ? (
+          pageItems.length === 0 ? (
+            <div className="flex flex-col items-center px-4 py-16 text-center">
+              <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                <Layers3 className="size-6" />
+              </div>
+              <p className="text-lg font-extrabold text-foreground">{emptyTitle}</p>
+              <p className="mt-2 max-w-lg text-sm text-muted-foreground">{emptyDescription}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 p-3 md:grid-cols-2 lg:grid-cols-3 sm:p-4">
+              {pageItems.map((item) => (
+                <Fragment key={getRowKey(item)}>{renderCard(item)}</Fragment>
+              ))}
+            </div>
+          )
+        ) : (
+          <div className="overflow-x-auto">
+            <table className={cn('w-full min-w-[840px] text-right', tableClassName)}>
+              <thead className="border-b border-border bg-secondary/50">{renderTableHead()}</thead>
+              <tbody>
+                {pageItems.length === 0 ? (
+                  <tr>
+                    <td colSpan={emptyColSpan}>
+                      <div className="flex flex-col items-center px-4 py-16 text-center">
+                        <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                          <Layers3 className="size-6" />
+                        </div>
+                        <p className="text-lg font-extrabold text-foreground">{emptyTitle}</p>
+                        <p className="mt-2 max-w-lg text-sm text-muted-foreground">
+                          {emptyDescription}
+                        </p>
                       </div>
-                      <p className="text-lg font-extrabold text-foreground">{emptyTitle}</p>
-                      <p className="mt-2 max-w-lg text-sm text-muted-foreground">
-                        {emptyDescription}
-                      </p>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                pageItems.map((item) => (
-                  <Fragment key={getRowKey(item)}>{renderRow(item)}</Fragment>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                    </td>
+                  </tr>
+                ) : (
+                  pageItems.map((item) => (
+                    <Fragment key={getRowKey(item)}>{renderRow(item)}</Fragment>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         <div className="flex flex-col items-start justify-between gap-3 border-t border-muted-foreground/22 px-5 py-4 sm:flex-row sm:items-center">
           <p className="text-sm text-muted-foreground">
             نمایش {pageItems.length} مورد از {filteredItems.length} {itemNoun}
           </p>
-
           <div className="flex items-center gap-2">
             <AppSelect
               compact
@@ -174,34 +195,9 @@ export function DataTableCard<T extends object>({
               containerClassName="min-w-[110px]"
               menuPortalTarget={pageSizeMenuPortal}
             />
-
-            <Button
-              variant="outline"
-              size="icon-sm"
-              className={PAGINATION_NAV_BUTTON_CLASS}
-              disabled={currentPage <= 1}
-              onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-              aria-label="صفحه قبل"
-            >
-              <ChevronRight className="size-4" />
-            </Button>
-
-            <span className="min-w-20 text-center text-sm font-semibold text-foreground">
-              {currentPage} / {totalPages}
-            </span>
-
-            <Button
-              variant="outline"
-              size="icon-sm"
-              className={PAGINATION_NAV_BUTTON_CLASS}
-              disabled={currentPage >= totalPages}
-              onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-              aria-label="صفحه بعد"
-            >
-              <ChevronLeft className="size-4" />
-            </Button>
           </div>
         </div>
+        <div ref={sentinelRef} className="h-3 w-full" aria-hidden />
       </CardContent>
     </Card>
   );

@@ -4,11 +4,13 @@ import { config } from '@/config';
 import { MARKET_SIDE_OPTIONS, QUERY_KEYS, USER_TYPE_OPTIONS } from '@/constants';
 import { useMe, useToast } from '@/hooks';
 import { AuthService, type UpdateMePayload } from '@/services';
+import { BusinessCategoryMultiSelect } from '@/shared/components/common/business-category-multi-select';
 import { ProvinceCitySelect } from '@/shared/components/common/province-city-select';
 import { ValidatedInput } from '@/shared/components/common/validated-input';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { AppSelect, type SelectOption } from '@/shared/ui/select';
+import { Textarea } from '@/shared/ui/textarea';
 import { UserType } from '@/types';
 import { isValidNationalCode } from '@/utils';
 import { cn } from '@/utils';
@@ -39,6 +41,10 @@ type AccountUser = {
   companyNationalId?: string | null;
   role?: string | null;
   marketSide?: 'BUYER' | 'SELLER' | 'BOTH' | null;
+  /** آرایه uuid یا شیء `{ id, name }` از `/users/me` */
+  businessCategoryIds?: string[] | Array<{ id: string; name?: string | null }> | null;
+  /** معرفی عمومی؛ اختیاری */
+  description?: string | null;
   verificationLevel?:
     | 'LEVEL_1_LOGGED_IN'
     | 'LEVEL_2_PROFILE_COMPLETED'
@@ -89,6 +95,45 @@ function unwrapUserResponse(payload: unknown): AccountUser {
   return (payload ?? {}) as AccountUser;
 }
 
+function parseBusinessCategoryIdsFromMe(raw: AccountUser['businessCategoryIds']): {
+  ids: string[];
+  labels: Record<string, string>;
+} {
+  const labels: Record<string, string> = {};
+  const ids: string[] = [];
+  if (!raw || !Array.isArray(raw)) return { ids, labels };
+
+  for (const item of raw) {
+    if (typeof item === 'string') {
+      const id = item.trim();
+      if (id) ids.push(id);
+      continue;
+    }
+    if (item && typeof item === 'object' && typeof item.id === 'string') {
+      const id = item.id.trim();
+      if (!id) continue;
+      ids.push(id);
+      const nm = typeof item.name === 'string' ? item.name.trim() : '';
+      if (nm) labels[id] = nm;
+    }
+  }
+
+  return { ids: [...new Set(ids)], labels };
+}
+
+/** تیک سبز «مقدار از /me موجود است» — جدا از دکمه‌های حذف مولتی‌سلکت */
+function SavedProfileCheck({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn('inline-flex shrink-0', className)}
+      aria-label="مقدار ذخیره‌شده از سرور دریافت شده"
+      title="مقدار ذخیره‌شده از سرور دریافت شده"
+    >
+      <CheckCircle2 className="size-5 text-emerald-500" aria-hidden />
+    </span>
+  );
+}
+
 export function AccountProfilePage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -107,6 +152,11 @@ export function AccountProfilePage() {
   const [companyNationalId, setCompanyNationalId] = useState('');
   const [jobRole, setJobRole] = useState('');
   const [marketSide, setMarketSide] = useState<'BUYER' | 'SELLER' | 'BOTH' | ''>('');
+  const [businessCategoryIds, setBusinessCategoryIds] = useState<string[]>([]);
+  const [businessCategoryLabelHints, setBusinessCategoryLabelHints] = useState<
+    Record<string, string>
+  >({});
+  const [description, setDescription] = useState('');
   const [helpStepKey, setHelpStepKey] = useState<(typeof verificationSteps)[number]['key'] | null>(
     null
   );
@@ -123,6 +173,10 @@ export function AccountProfilePage() {
     setCompanyNationalId(profile.companyNationalId ?? '');
     setJobRole(profile.role ?? '');
     setMarketSide(profile.marketSide ?? '');
+    const parsedCats = parseBusinessCategoryIdsFromMe(profile.businessCategoryIds);
+    setBusinessCategoryIds(parsedCats.ids);
+    setBusinessCategoryLabelHints(parsedCats.labels);
+    setDescription(profile.description ?? '');
   }, [profile]);
 
   const selectedUserType = useMemo(
@@ -135,11 +189,21 @@ export function AccountProfilePage() {
     [marketSide]
   );
 
+  const isSellerOrBoth = marketSide === 'SELLER' || marketSide === 'BOTH';
+
+  const shouldValidateAllFieldsOnEdit =
+    profile?.verificationLevel === 'LEVEL_2_PROFILE_COMPLETED' ||
+    profile?.verificationLevel === 'LEVEL_3_DOCUMENTS_UPLOADED';
+
   const fieldValidation = useMemo(() => {
     const firstNameValid = firstName.trim().length >= 2;
     const lastNameValid = lastName.trim().length >= 2;
     const nationalCodeValid =
-      nationalCode.trim().length === 0 || isValidNationalCode(nationalCode.trim());
+      (shouldValidateAllFieldsOnEdit &&
+        nationalCode.trim().length > 0 &&
+        isValidNationalCode(nationalCode.trim())) ||
+      (!shouldValidateAllFieldsOnEdit &&
+        (nationalCode.trim().length === 0 || isValidNationalCode(nationalCode.trim())));
     const provinceValid = province.trim().length > 0;
     const cityValid = city.trim().length > 0;
     const marketSideValid = !marketSide || MARKET_SIDE_OPTIONS.some((o) => o.value === marketSide);
@@ -147,6 +211,9 @@ export function AccountProfilePage() {
     const companyNameValid = !isCompany || companyName.trim().length >= 2;
     const companyNationalIdValid = !isCompany || /^\d{11}$/.test(companyNationalId.trim());
     const roleValid = !isCompany || jobRole.trim().length >= 2;
+
+    const isSellerOrBoth = marketSide === 'SELLER' || marketSide === 'BOTH';
+    const businessCategoryIdsValid = !isSellerOrBoth || businessCategoryIds.length > 0;
 
     return {
       firstNameValid,
@@ -158,10 +225,13 @@ export function AccountProfilePage() {
       companyNameValid,
       companyNationalIdValid,
       roleValid,
+      businessCategoryIdsValid,
       nationalCodeError:
-        nationalCode.trim().length > 0 && !isValidNationalCode(nationalCode.trim())
-          ? 'کد ملی معتبر نیست.'
-          : undefined,
+        shouldValidateAllFieldsOnEdit && nationalCode.trim().length === 0
+          ? 'کد ملی الزامی است.'
+          : nationalCode.trim().length > 0 && !isValidNationalCode(nationalCode.trim())
+            ? 'کد ملی معتبر نیست.'
+            : undefined,
       companyNameError:
         isCompany && !companyNameValid ? 'نام شرکت / فروشگاه الزامی است.' : undefined,
       companyNationalIdError:
@@ -169,6 +239,10 @@ export function AccountProfilePage() {
           ? 'شناسه ملی شرکت الزامی است و باید ۱۱ رقم باشد.'
           : undefined,
       roleError: isCompany && !roleValid ? 'سمت سازمانی الزامی است.' : undefined,
+      businessCategoryIdsError:
+        isSellerOrBoth && !businessCategoryIdsValid
+          ? 'انتخاب دسته‌بندی کسب‌وکار الزامی است.'
+          : undefined,
       isLevelTwoFormValid:
         firstNameValid &&
         lastNameValid &&
@@ -178,7 +252,8 @@ export function AccountProfilePage() {
         marketSideValid &&
         companyNameValid &&
         companyNationalIdValid &&
-        roleValid,
+        roleValid &&
+        businessCategoryIdsValid,
     };
   }, [
     firstName,
@@ -191,14 +266,53 @@ export function AccountProfilePage() {
     companyName,
     companyNationalId,
     jobRole,
+    shouldValidateAllFieldsOnEdit,
+    businessCategoryIds,
   ]);
 
   // نمایش مراحل احراز فقط باید از مقدار واقعی API در /users/me بیاید.
   const currentVerificationIndex = verificationIndex(profile?.verificationLevel);
   const verificationProgress = ((currentVerificationIndex + 1) / verificationSteps.length) * 100;
-  const shouldValidateAllFieldsOnEdit =
-    profile?.verificationLevel === 'LEVEL_2_PROFILE_COMPLETED' ||
-    profile?.verificationLevel === 'LEVEL_3_DOCUMENTS_UPLOADED';
+
+  /** فقط برای نمایش تیک؛ منبع `profile` (آخرین /me)، نه لزوماً تطابق بلادرنگ با ورودی */
+  const savedFilled = useMemo(() => {
+    const empty = {
+      firstName: false,
+      lastName: false,
+      phone: false,
+      nationalCode: false,
+      userType: false,
+      marketSide: false,
+      provinceCity: false,
+      companyName: false,
+      companyNationalId: false,
+      jobRole: false,
+      description: false,
+    };
+    if (!profile) return empty;
+
+    const ncRaw = profile.nationalCode?.trim() ?? '';
+    const ncFilled = ncRaw.length > 0 && isValidNationalCode(ncRaw);
+    return {
+      firstName: (profile.firstName?.trim()?.length ?? 0) >= 2,
+      lastName: (profile.lastName?.trim()?.length ?? 0) >= 2,
+      phone: Boolean(profile.phone?.trim()),
+      nationalCode: ncFilled,
+      userType: true,
+      marketSide: Boolean(profile.marketSide),
+      provinceCity: Boolean(profile.province?.trim()) && Boolean(profile.city?.trim()),
+      companyName:
+        profile.userType === UserType.COMPANY
+          ? (profile.companyName?.trim()?.length ?? 0) >= 2
+          : false,
+      companyNationalId:
+        profile.userType === UserType.COMPANY &&
+        /^\d{11}$/.test((profile.companyNationalId ?? '').trim()),
+      jobRole:
+        profile.userType === UserType.COMPANY ? (profile.role?.trim()?.length ?? 0) >= 2 : false,
+      description: Boolean((profile.description ?? '').trim()),
+    };
+  }, [profile]);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -219,6 +333,9 @@ export function AccountProfilePage() {
       if (marketSide !== (profile.marketSide ?? '')) {
         if (marketSide) payload.marketSide = marketSide;
       }
+      if (isSellerOrBoth && businessCategoryIds.length > 0) {
+        payload.businessCategoryIds = businessCategoryIds;
+      }
 
       if (userType === UserType.COMPANY) {
         if (companyName.trim() !== (profile.companyName ?? ''))
@@ -228,6 +345,10 @@ export function AccountProfilePage() {
         }
         if (jobRole.trim() !== (profile.role ?? '')) payload.role = jobRole.trim();
       }
+
+      const nextDescription = description.trim();
+      const prevDescription = (profile.description ?? '').trim();
+      if (nextDescription !== prevDescription) payload.description = nextDescription;
 
       if (Object.keys(payload).length === 0) return profile;
       return unwrapUserResponse(await AuthService.updateMe(payload));
@@ -339,15 +460,15 @@ export function AccountProfilePage() {
   }, [helpStepKey]);
 
   return (
-    <div className="space-y-4" dir="rtl">
-      <section className="rounded-[14px] border border-border bg-gradient-to-b from-card to-secondary/25 p-6 shadow-[0_18px_36px_rgba(15,23,42,0.04)]">
+    <div className="space-y-4 pt-1 md:pt-2" dir="rtl">
+      <section className="rounded-[14px] border border-border bg-gradient-to-b from-card to-secondary/25 p-4 shadow-[0_18px_36px_rgba(15,23,42,0.04)] md:p-6">
         <div className="mb-6 flex items-center gap-2 border-b border-border pb-4 text-base font-extrabold text-foreground">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
             <ImageIcon className="size-4" />
           </span>
           تصویر پروفایل
         </div>
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-center md:gap-6">
           <div className="relative">
             <button
               type="button"
@@ -375,7 +496,7 @@ export function AccountProfilePage() {
             <p className="text-xs font-medium text-muted-foreground">
               فرمت های مجاز: JPG, PNG. حداکثر حجم: 1 مگابایت
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -407,7 +528,7 @@ export function AccountProfilePage() {
               onChange={handleAvatarSelect}
             />
           </div>
-          <div className="min-w-[280px] flex-1 rounded-lg border border-border/80 bg-background/80 p-4">
+          <div className="w-full min-w-0 flex-1 rounded-lg border border-border/80 bg-background/80 p-4 md:min-w-[280px]">
             <div className="mb-3 flex items-center justify-between gap-2">
               <p className="text-xs font-extrabold text-muted-foreground">سطح احراز هویت</p>
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-extrabold text-primary">
@@ -487,7 +608,7 @@ export function AccountProfilePage() {
         </div>
       </section>
 
-      <section className="rounded-[14px] border border-border bg-gradient-to-b from-card to-secondary/25 p-6 shadow-[0_18px_36px_rgba(15,23,42,0.04)]">
+      <section className="rounded-[14px] border border-border bg-gradient-to-b from-card to-secondary/25 p-4 shadow-[0_18px_36px_rgba(15,23,42,0.04)] md:p-6">
         <div className="mb-6 flex items-center gap-2 border-b border-border pb-4 text-base font-extrabold text-foreground">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary/10 text-primary">
             <Contact className="size-4" />
@@ -495,7 +616,7 @@ export function AccountProfilePage() {
           مشخصات پایه
         </div>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          <Field label="نام" htmlFor="firstName">
+          <Field label="نام" htmlFor="firstName" filledFromSaved={savedFilled.firstName}>
             <Input
               id="firstName"
               className={inputBase}
@@ -503,7 +624,7 @@ export function AccountProfilePage() {
               onChange={(e) => setFirstName(e.target.value)}
             />
           </Field>
-          <Field label="نام خانوادگی" htmlFor="lastName">
+          <Field label="نام خانوادگی" htmlFor="lastName" filledFromSaved={savedFilled.lastName}>
             <Input
               id="lastName"
               className={inputBase}
@@ -511,7 +632,7 @@ export function AccountProfilePage() {
               onChange={(e) => setLastName(e.target.value)}
             />
           </Field>
-          <Field label="شماره موبایل" htmlFor="phone">
+          <Field label="شماره موبایل" htmlFor="phone" filledFromSaved={savedFilled.phone}>
             <Input
               id="phone"
               className={cn(inputBase, 'bg-muted')}
@@ -520,7 +641,7 @@ export function AccountProfilePage() {
               disabled
             />
           </Field>
-          <Field label="کد ملی" htmlFor="nationalCode">
+          <Field label="کد ملی" htmlFor="nationalCode" filledFromSaved={savedFilled.nationalCode}>
             <ValidatedInput
               id="nationalCode"
               className={inputBase}
@@ -531,11 +652,8 @@ export function AccountProfilePage() {
               errorMessage={fieldValidation.nationalCodeError}
               maxLength={10}
             />
-            {!fieldValidation.nationalCodeValid && nationalCode.trim().length > 0 ? (
-              <p className="text-[11px] font-medium text-destructive">کد ملی معتبر نیست.</p>
-            ) : null}
           </Field>
-          <Field label="نوع کاربر" htmlFor="userType">
+          <Field label="نوع کاربر" htmlFor="userType" filledFromSaved={savedFilled.userType}>
             <AppSelect
               id="userType"
               options={USER_TYPE_OPTIONS}
@@ -545,7 +663,11 @@ export function AccountProfilePage() {
               compact
             />
           </Field>
-          <Field label="سمت فعالیت در بازار" htmlFor="marketSide">
+          <Field
+            label="سمت فعالیت در بازار"
+            htmlFor="marketSide"
+            filledFromSaved={savedFilled.marketSide}
+          >
             <AppSelect
               id="marketSide"
               options={MARKET_SIDE_OPTIONS}
@@ -567,11 +689,16 @@ export function AccountProfilePage() {
               onCityChange={(value) => setCity(value)}
               required={false}
               idPrefix="account-profile"
+              completionAccessory={savedFilled.provinceCity ? <SavedProfileCheck /> : undefined}
             />
           </div>
           {isCompany ? (
             <>
-              <Field label="نام شرکت / فروشگاه" htmlFor="companyName">
+              <Field
+                label="نام شرکت / فروشگاه"
+                htmlFor="companyName"
+                filledFromSaved={savedFilled.companyName}
+              >
                 <ValidatedInput
                   id="companyName"
                   className={inputBase}
@@ -580,7 +707,11 @@ export function AccountProfilePage() {
                   errorMessage={fieldValidation.companyNameError}
                 />
               </Field>
-              <Field label="شناسه ملی شرکت" htmlFor="companyNationalId">
+              <Field
+                label="شناسه ملی شرکت"
+                htmlFor="companyNationalId"
+                filledFromSaved={savedFilled.companyNationalId}
+              >
                 <ValidatedInput
                   id="companyNationalId"
                   className={inputBase}
@@ -590,7 +721,12 @@ export function AccountProfilePage() {
                   errorMessage={fieldValidation.companyNationalIdError}
                 />
               </Field>
-              <Field label="سمت سازمانی" htmlFor="jobRole" className="md:col-span-2">
+              <Field
+                label="سمت سازمانی"
+                htmlFor="jobRole"
+                className="md:col-span-2"
+                filledFromSaved={savedFilled.jobRole}
+              >
                 <ValidatedInput
                   id="jobRole"
                   className={inputBase}
@@ -599,8 +735,42 @@ export function AccountProfilePage() {
                   errorMessage={fieldValidation.roleError}
                 />
               </Field>
+              {isSellerOrBoth ? (
+                <Field
+                  label="دسته‌بندی‌های کسب‌وکار"
+                  htmlFor="businessCategoryIds"
+                  className="md:col-span-2"
+                  hideFilledIndicator
+                >
+                  <BusinessCategoryMultiSelect
+                    value={businessCategoryIds}
+                    onChange={setBusinessCategoryIds}
+                    selectionHints={businessCategoryLabelHints}
+                    errorMessage={fieldValidation.businessCategoryIdsError}
+                  />
+                </Field>
+              ) : null}
             </>
           ) : null}
+          <Field
+            label="معرفی کوتاه / توضیحات (اختیاری)"
+            htmlFor="account-description"
+            className="md:col-span-2"
+            filledFromSaved={savedFilled.description}
+            indicatorAlign="start"
+          >
+            <Textarea
+              id="account-description"
+              className={cn(inputBase, 'min-h-[120px] resize-y py-2.5')}
+              placeholder="درباره فعالیت، خدمات یا تجربه خود بنویسید؛ در پروفایل عمومی نمایش داده می‌شود."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={4000}
+            />
+            <p className="text-[11px] font-medium text-muted-foreground">
+              این فیلد برای احراز سطح ۲ الزامی نیست.
+            </p>
+          </Field>
         </div>
         <div className="mt-6 flex items-center justify-end border-t border-border pt-4">
           <Button
@@ -609,7 +779,7 @@ export function AccountProfilePage() {
             loading={saveMutation.isPending || isLoading}
             loadingText="در حال ذخیره..."
             leftIcon={<Save className="size-4" />}
-            className="h-11 px-6 text-sm font-extrabold"
+            className="h-11 w-full px-6 text-sm font-extrabold md:w-auto"
             disabled={shouldValidateAllFieldsOnEdit && !fieldValidation.isLevelTwoFormValid}
           >
             ذخیره تغییرات
@@ -625,18 +795,36 @@ function Field({
   htmlFor,
   className,
   children,
+  filledFromSaved = false,
+  hideFilledIndicator = false,
+  indicatorAlign = 'center',
 }: {
   label: string;
   htmlFor?: string;
   className?: string;
+  filledFromSaved?: boolean;
+  /** برای مولتی‌سلکت؛ تیک جدا نشود با دکمه‌های حذف تگ‌ها */
+  hideFilledIndicator?: boolean;
+  indicatorAlign?: 'center' | 'start';
   children: React.ReactNode;
 }) {
+  const showIndicator = filledFromSaved && !hideFilledIndicator;
   return (
     <div className={cn('flex flex-col gap-2', className)}>
       <label htmlFor={htmlFor} className={labelBase}>
         {label}
       </label>
-      {children}
+      <div
+        className={cn(
+          'flex min-w-0 gap-2',
+          indicatorAlign === 'start' ? 'items-start' : 'items-center'
+        )}
+      >
+        <div className="min-w-0 flex-1">{children}</div>
+        {showIndicator ? (
+          <SavedProfileCheck className={indicatorAlign === 'start' ? 'mt-3' : undefined} />
+        ) : null}
+      </div>
     </div>
   );
 }

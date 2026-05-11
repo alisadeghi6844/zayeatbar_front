@@ -10,7 +10,7 @@ import {
 } from '@/shared/components/common/applied-filter-chips';
 import { useMemo } from 'react';
 
-function buildChips(query: BlogCatalogQuery): AppliedFilterChip[] {
+export function buildBlogAppliedFilterChips(query: BlogCatalogQuery): AppliedFilterChip[] {
   const chips: AppliedFilterChip[] = [];
   if (query.categoryId) {
     chips.push({
@@ -44,6 +44,6 @@ function buildChips(query: BlogCatalogQuery): AppliedFilterChip[] {
 }
 
 export function BlogAppliedFilterChips({ query }: { query: BlogCatalogQuery }) {
-  const chips = useMemo(() => buildChips(query), [query]);
+  const chips = useMemo(() => buildBlogAppliedFilterChips(query), [query]);
   return <AppliedFilterChips chips={chips} />;
 }

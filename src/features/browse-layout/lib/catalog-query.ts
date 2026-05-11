@@ -49,6 +49,8 @@ export type CatalogQuery = {
   search?: string;
   /** حداقل درصد تطابق برای نمایش (۰-۱۰۰) */
   minMatchPercent?: number;
+  /** مالک آگهی در کاتالوگ (مثلاً لینک از پروفایل کاربر) */
+  ownerId?: string;
   sort: CatalogListingSort;
   page: number;
   limit: number;
@@ -155,6 +157,7 @@ export function parseCatalogQuery(
 
   const search = first(raw, 'search');
   const minMatchPercent = parseOptionalPositiveNumber(first(raw, 'minMatchPercent'));
+  const ownerId = first(raw, 'ownerId');
 
   return {
     type,
@@ -174,6 +177,7 @@ export function parseCatalogQuery(
     maxPrice,
     search,
     minMatchPercent,
+    ownerId,
     sort,
     page,
     limit,
@@ -198,6 +202,7 @@ export function catalogQueryToApiParams(query: CatalogQuery): URLSearchParams {
   if (query.maxPrice != null) p.set('maxPrice', String(Math.floor(query.maxPrice)));
   if (query.search) p.set('search', query.search);
   if (query.minMatchPercent != null) p.set('minMatchPercent', String(query.minMatchPercent));
+  if (query.ownerId) p.set('ownerId', query.ownerId);
   p.set('sort', query.sort);
   p.set('page', String(query.page));
   p.set('limit', String(query.limit));
@@ -262,6 +267,7 @@ export function mergeCatalogQuery(base: CatalogQuery, patch: Partial<CatalogQuer
   assign('maxPrice', patch.maxPrice);
   assign('search', patch.search);
   assign('minMatchPercent', patch.minMatchPercent);
+  assign('ownerId', patch.ownerId);
   assign('sort', patch.sort);
 
   if (patch.page != null) next.page = patch.page;

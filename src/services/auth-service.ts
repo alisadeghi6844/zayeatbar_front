@@ -18,6 +18,9 @@ export type UpdateMePayload = Partial<{
   companyNationalId: string;
   role: string;
   marketSide: 'BUYER' | 'SELLER' | 'BOTH';
+  businessCategoryIds: string[];
+  /** معرفی عمومی؛ اختیاری */
+  description: string;
 }>;
 
 export const AuthService = {

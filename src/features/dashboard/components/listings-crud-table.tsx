@@ -1,11 +1,17 @@
 'use client';
 
+import {
+  BrowseFilterCategoryTree,
+  BrowseFilterCategoryTreeSkeleton,
+} from '@/features/browse-layout/components/browse-filter-category-tree';
+import { listingPrimaryImageUrl } from '@/features/browse-layout/lib/listing-catalog-mappers';
 import { postAdFinalizePath, postAdFlowPath } from '@/features/post-ad/utils/listing-ad-routes';
 import { useToast } from '@/hooks';
 import { useClientCategories, useDeleteListing } from '@/hooks/queries';
 import { DataTableCard } from '@/shared/components/common/data-table-card';
 import { ValidatedInput } from '@/shared/components/common/validated-input';
 import { Skeleton } from '@/shared/components/loading-skeleton';
+import { ROUTES } from '@/shared/constants';
 import type { ClientCategory, Listing, ListingStatus, ListingType } from '@/types';
 import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
@@ -17,7 +23,7 @@ import {
   ModalHeader,
   ModalTitle,
 } from '@/ui/modal';
-import { AppSelect, type SelectOption } from '@/ui/select';
+import type { SelectOption } from '@/ui/select';
 import { getListingExpiryDisplay } from '@/utils';
 import {
   AlertCircle,
@@ -94,9 +100,12 @@ function ListingExpiryCell({ item }: { item: Listing }) {
     );
   }
   return (
-    <div className="flex items-start gap-1.5">
-      <Clock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-      <p className="text-sm leading-6 text-foreground">{display.label}</p>
+    <div className="space-y-1">
+      <p className="text-[11px] font-semibold text-muted-foreground">زمان باقی‌مانده از آگهی</p>
+      <div className="flex items-start gap-1.5">
+        <Clock className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <p className="text-sm leading-6 text-foreground">{display.label}</p>
+      </div>
     </div>
   );
 }
@@ -191,6 +200,12 @@ export function ListingsCrudTable({
 
   const [listingToDelete, setListingToDelete] = useState<Listing | null>(null);
   const [rejectReasonListing, setRejectReasonListing] = useState<Listing | null>(null);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+
+  const selectedCategoryLabel = useMemo(() => {
+    const match = categoryOptions.find((o) => o.value === categoryId);
+    return match?.label ?? 'همه دسته‌ها';
+  }, [categoryOptions, categoryId]);
 
   async function handleDelete() {
     if (!listingToDelete) return;
@@ -222,26 +237,27 @@ export function ListingsCrudTable({
                 onChange={(e) => onTitleQueryChange(e.target.value)}
                 placeholder="عنوان"
                 aria-label="فیلتر عنوان"
-                containerClassName=" min-w-[160px] shrink-0 sm:min-w-[180px]"
+                containerClassName="min-w-[140px] flex-1 sm:min-w-[180px]"
                 className="h-10 border-muted-foreground/25 pr-3 shadow-sm focus-visible:border-primary"
               />
             ) : null}
             {onCategoryIdChange ? (
               categoriesLoading ? (
                 <Skeleton
-                  className="h-10 min-w-[200px] shrink-0 rounded-md border border-muted-foreground/20"
+                  className="h-10 min-w-[180px] rounded-md border border-muted-foreground/20"
                   aria-hidden
                 />
               ) : (
-                <AppSelect
-                  compact
-                  options={categoryOptions}
-                  value={categoryOptions.find((o) => o.value === categoryId) ?? categoryOptions[0]}
-                  onChange={(next) => onCategoryIdChange(next?.value ?? '')}
-                  placeholder="دسته‌بندی"
-                  aria-label="فیلتر دسته‌بندی"
-                  containerClassName="min-w-[160px] shrink-0 sm:min-w-[180px] max-w-[220px]"
-                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-10 min-w-[150px] shrink-0 justify-between gap-2 px-3 text-sm font-semibold sm:min-w-[170px]"
+                  onClick={() => setIsCategoryModalOpen(true)}
+                  aria-label="انتخاب دسته‌بندی"
+                >
+                  <span className="truncate">دسته: {selectedCategoryLabel}</span>
+                </Button>
               )
             ) : null}
             {showClearFilters && onClearFilters ? (
@@ -255,10 +271,29 @@ export function ListingsCrudTable({
                 برداشتن فیلتر
               </Button>
             ) : null}
+            {onCreatedAtSortClick ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="hidden h-10 shrink-0 gap-1.5 whitespace-nowrap px-3 text-sm font-semibold md:inline-flex"
+                onClick={onCreatedAtSortClick}
+                aria-label="مرتب‌سازی بر اساس تاریخ ثبت"
+              >
+                تاریخ ثبت
+                {createdAtSortOrder === 'asc' ? (
+                  <ArrowUp className="size-3.5 shrink-0 opacity-80" aria-hidden />
+                ) : createdAtSortOrder === 'desc' ? (
+                  <ArrowDown className="size-3.5 shrink-0 opacity-80" aria-hidden />
+                ) : (
+                  <ArrowUpDown className="size-3.5 shrink-0 opacity-50" aria-hidden />
+                )}
+              </Button>
+            ) : null}
             <Button
               asChild
               size="sm"
-              className="h-10 shrink-0 gap-1.5 whitespace-nowrap px-4 text-sm font-bold shadow-sm"
+              className="hidden h-10 gap-1.5 whitespace-nowrap px-4 text-sm font-bold shadow-sm md:inline-flex"
             >
               <Link href={postAdFlow}>
                 <PlusCircle className="size-4 shrink-0" aria-hidden />
@@ -268,37 +303,119 @@ export function ListingsCrudTable({
           </div>
         }
         itemNoun="آگهی"
-        renderTableHead={() => (
-          <tr>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">عنوان و دسته</th>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">موقعیت</th>
-            <th className="px-5 py-3 text-start text-sm font-extrabold text-muted-foreground">
-              {onCreatedAtSortClick ? (
-                <button
-                  type="button"
-                  onClick={onCreatedAtSortClick}
-                  className="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-extrabold text-muted-foreground transition hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  aria-label="مرتب‌سازی بر اساس تاریخ ثبت"
+        renderTableHead={() => null}
+        renderCard={(item) => {
+          const status = statusMeta(item.status);
+          const isBusy = isDeletePending;
+          const categoryLabel = item.category?.name ?? `شناسه ${item.categoryId.slice(0, 8)}`;
+          const provinceLabel = item.provinceName ?? item.province;
+          const cityLabel = item.cityName ?? item.city;
+          return (
+            <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+              <div className="relative h-[148px] w-full bg-muted/40">
+                <img
+                  src={listingPrimaryImageUrl(item)}
+                  alt={item.title}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/55 to-transparent" />
+                <div className="absolute left-2 top-2">
+                  <Badge className={`${status.className} text-xs`}>{status.text}</Badge>
+                </div>
+              </div>
+
+              <div className="p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[15px] font-extrabold text-foreground">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Layers3 className="size-3.5" />
+                    {categoryLabel}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-2 grid gap-1.5 px-3 text-xs text-muted-foreground sm:grid-cols-2">
+                <p className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" />
+                  {provinceLabel}، {cityLabel}
+                </p>
+                <p className="inline-flex items-center gap-1">
+                  <Calendar className="size-3.5" />
+                  {toPersianDate(item.createdAt)}
+                </p>
+              </div>
+
+              {item.status === 'REJECTED' ? (
+                <div className="mt-1 px-3">
+                  <button
+                    type="button"
+                    className="inline-flex min-w-0 max-w-[min(100%,220px)] items-center gap-1 text-start text-[11px] font-medium leading-snug text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 transition hover:text-destructive hover:decoration-destructive/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setRejectReasonListing(item);
+                    }}
+                  >
+                    <AlertCircle className="size-3 shrink-0 text-destructive/80" aria-hidden />
+                    <span className="min-w-0 truncate">
+                      {listingRejectReason(item) ?? 'علت رد'}
+                    </span>
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="mt-2 px-3">
+                <ListingExpiryCell item={item} />
+              </div>
+
+              <div className="mt-2 flex items-center gap-2 border-t border-dashed border-border px-3 py-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 rounded-lg border border-emerald-500/25 bg-gradient-to-b from-emerald-500/15 to-emerald-500/5 px-3 text-xs font-bold text-emerald-700 shadow-[0_10px_22px_rgba(16,185,129,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(16,185,129,0.28)] disabled:opacity-60"
+                  asChild
+                  aria-label="مشاهده آگهی"
                 >
-                  تاریخ ثبت
-                  {createdAtSortOrder === 'asc' ? (
-                    <ArrowUp className="size-3.5 shrink-0 opacity-80" aria-hidden />
-                  ) : createdAtSortOrder === 'desc' ? (
-                    <ArrowDown className="size-3.5 shrink-0 opacity-80" aria-hidden />
-                  ) : (
-                    <ArrowUpDown className="size-3.5 shrink-0 opacity-50" aria-hidden />
-                  )}
-                </button>
-              ) : (
-                'تاریخ ثبت'
-              )}
-            </th>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">وضعیت</th>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">پایان اعتبار</th>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">نمایش</th>
-            <th className="px-5 py-3 text-sm font-extrabold text-muted-foreground">عملیات</th>
-          </tr>
-        )}
+                  <Link
+                    href={ROUTES.LISTING_PUBLIC_DETAIL(item.id)}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    مشاهده
+                  </Link>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 rounded-lg border border-primary/25 bg-gradient-to-b from-primary/20 to-primary/5 px-3 text-xs font-bold text-primary shadow-[0_10px_22px_rgba(249,115,22,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(249,115,22,0.28)] disabled:opacity-60"
+                  asChild
+                  aria-label="ویرایش آگهی"
+                >
+                  <Link
+                    href={`${postAdFlow}?listingId=${item.id}&edit=1&step=1`}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    ویرایش
+                  </Link>
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  className="h-8 rounded-lg border border-destructive/25 bg-gradient-to-b from-destructive/20 to-destructive/5 px-3 text-xs font-bold text-destructive shadow-[0_10px_22px_rgba(239,68,68,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(239,68,68,0.28)] disabled:opacity-60"
+                  disabled={isBusy}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setListingToDelete(item);
+                  }}
+                  aria-label="حذف آگهی"
+                >
+                  حذف
+                </Button>
+              </div>
+            </div>
+          );
+        }}
         renderRow={(item) => {
           const status = statusMeta(item.status);
           const isBusy = isDeletePending;
@@ -401,6 +518,37 @@ export function ListingsCrudTable({
         }}
         getRowKey={(item) => item.id}
       />
+
+      <Modal open={isCategoryModalOpen} onOpenChange={setIsCategoryModalOpen}>
+        <ModalContent
+          className="!right-auto !bottom-auto !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 max-h-[85vh] overflow-hidden p-0 max-w-[560px]"
+          showCloseButton
+          aria-describedby={undefined}
+        >
+          <ModalHeader className="border-b border-border px-4 py-3">
+            <ModalTitle className="text-base">انتخاب دسته‌بندی</ModalTitle>
+          </ModalHeader>
+          <div className="max-h-[calc(85vh-64px)] overflow-y-auto p-4">
+            {categoriesLoading ? (
+              <BrowseFilterCategoryTreeSkeleton rows={9} compact />
+            ) : (
+              <BrowseFilterCategoryTree
+                compact
+                categories={categories}
+                selectedCategoryId={categoryId || undefined}
+                onSelectCategory={(cat) => {
+                  onCategoryIdChange?.(cat.id);
+                  setIsCategoryModalOpen(false);
+                }}
+                onClearCategory={() => {
+                  onCategoryIdChange?.('');
+                  setIsCategoryModalOpen(false);
+                }}
+              />
+            )}
+          </div>
+        </ModalContent>
+      </Modal>
 
       <Modal
         open={!!rejectReasonListing}

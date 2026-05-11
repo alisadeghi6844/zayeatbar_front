@@ -37,6 +37,10 @@ export interface User {
   verificationLevel?: UserVerificationLevel;
   avatar?: string;
   avatarPath?: string | null;
+  /** معرفی کوتاه عمومی (اختیاری؛ در پروفایل عمومی نمایش داده می‌شود) */
+  description?: string | null;
+  /** از `/users/me`: یا uuid یا `{ id, name }` */
+  businessCategoryIds?: string[] | Array<{ id: string; name?: string | null }>;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -61,6 +65,8 @@ export interface CompleteProfilePayload {
   userType: UserType;
   companyName?: string;
   role?: string;
+  /** اختیاری؛ برای احراز سطح ۲ الزام نیست */
+  description?: string;
 }
 
 export interface OtpTokensResponse {
@@ -232,6 +238,7 @@ export interface ClientCategory {
   imagePath: string | null;
   isActive: boolean;
   parentName: string | null;
+  parentId?: string | null;
   children: ClientCategory[];
 }
 
@@ -325,6 +332,28 @@ export interface ListingMedia {
   publicPath?: string;
   /** بعضی پاسخ‌های API مثل imagePath */
   imagePath?: string | null;
+}
+
+export type SpecialBannerStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface SpecialBannerImage {
+  id: string;
+  publicPath: string;
+}
+
+export interface SpecialBanner {
+  id: string;
+  userId?: string;
+  title: string;
+  description?: string | null;
+  status: SpecialBannerStatus;
+  rejectReason?: string | null;
+  startAt?: string | null;
+  endAt?: string | null;
+  isActive?: boolean;
+  image?: SpecialBannerImage | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ListingCategory {

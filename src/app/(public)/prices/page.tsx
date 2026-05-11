@@ -1,5 +1,7 @@
+import { config } from '@/config';
 import { ROUTES } from '@/constants';
-import { PUBLIC_PRICES_REVALIDATE_SECONDS, fetchPublicPrices } from '@/lib/public-prices-fetch';
+import { PricesCategoryTableBlock } from '@/features/prices/prices-category-table-block';
+import { fetchPublicPrices } from '@/lib/public-prices-fetch';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -10,52 +12,16 @@ function first(value: string | string[] | undefined): string | undefined {
   return value;
 }
 
-function formatPriceValue(value: number): string {
-  return Math.round(value).toLocaleString('en-US');
-}
-
-function PriceRangeCell({ min, max }: { min: number | null; max: number | null }) {
-  const minValue = min === null ? 0 : Math.round(min);
-  const maxValue = max === null ? 0 : Math.round(max);
-  const hasMin = minValue > 0;
-  const hasMax = maxValue > 0;
-
-  if (!hasMin && !hasMax) {
-    return <span className="text-xs text-muted-foreground">نامشخص</span>;
-  }
-
-  if (!hasMin && hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-        {formatPriceValue(maxValue)} تومان
-      </span>
-    );
-
-  if (hasMin && !hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-        {formatPriceValue(minValue)} تومان
-      </span>
-    );
-
-  return (
-    <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-      {formatPriceValue(minValue)} تا {formatPriceValue(maxValue)} تومان
-    </span>
-  );
-}
-
-// revalidate removed in favor of cacheLife inside data fetching functions or 'use cache' scope
-// export const revalidate = PUBLIC_PRICES_REVALIDATE_SECONDS;
+const siteName = config.app.name.fa;
 
 export const metadata: Metadata = {
-  title: 'Tabela de Preços | Zayeat Bar',
+  title: `قیمت‌های ضایعات | ${siteName}`,
   description:
-    'Tabela pública de preços com atualização periódica, filtros e navegação por página para consulta rápida.',
+    'جدول عمومی قیمت ضایعات و مواد بازیافتی با به‌روزرسانی دوره‌ای؛ مشاهده بر اساس دسته‌بندی و تاریخ استعلام.',
   alternates: { canonical: ROUTES.PRICES },
   openGraph: {
-    title: 'Tabela de Preços',
-    description: 'Consulta pública de preços atualizados por categoria e data.',
+    title: `قیمت‌های ضایعات | ${siteName}`,
+    description: 'مشاهدهٔ قیمت‌های به‌روز عمده و خرده به تفکیک دسته‌بندی.',
     url: ROUTES.PRICES,
     type: 'website',
   },
@@ -96,15 +62,16 @@ export default async function PublicPricesPage({
   return (
     <main className="mx-auto w-full max-w-[1280px] space-y-6 px-4 py-8 sm:px-6">
       <header className="space-y-2">
-        <h1 className="text-2xl font-extrabold text-foreground">Tabela de Preços</h1>
-        <p className="text-sm text-muted-foreground">
-          Dados renderizados no servidor com ISR para melhor SEO e carregamento inicial.
+        <h1 className="text-2xl font-extrabold text-foreground">قیمت‌های ضایعات</h1>
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          جدول قیمت‌ها بر اساس دسته‌بندی نمایش داده می‌شود؛ برای هر جدول می‌توانید در همان بخش در نام
+          محصول جستجو کنید.
         </p>
       </header>
 
       {!result.length ? (
         <section className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          Nenhum preço disponível no momento.
+          در حال حاضر داده‌ای برای نمایش قیمت‌ها موجود نیست.
         </section>
       ) : (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-2">
@@ -125,35 +92,7 @@ export default async function PublicPricesPage({
                     : '-'}
                 </p>
               </header>
-              <div className="h-[60vh] overflow-x-auto overflow-y-auto bg-card [scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground)/0.35)_transparent] [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/35 [&::-webkit-scrollbar-track]:bg-transparent">
-                <table className="w-full min-w-[360px] text-right">
-                  <thead className="sticky top-0 z-10 bg-secondary/55 text-[14px] text-muted-foreground backdrop-blur">
-                    <tr>
-                      <th className="px-3 py-2 font-bold">نام محصول</th>
-                      <th className="px-3 py-2 font-bold">قیمت عمده</th>
-                      <th className="px-3 py-2 font-bold">قیمت خرده</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {group.rows.map((row) => (
-                      <tr
-                        key={row.key}
-                        className="border-t border-border/70 even:bg-secondary/15 hover:bg-orange-500/5"
-                      >
-                        <td className="px-3 py-2.5 text-[16px] font-bold text-foreground">
-                          {row.productName}
-                        </td>
-                        <td className="px-3 py-2.5 text-[14px] text-foreground">
-                          <PriceRangeCell min={row.wholesaleMin} max={row.wholesaleMax} />
-                        </td>
-                        <td className="px-3 py-2.5 text-[14px] text-foreground">
-                          <PriceRangeCell min={row.retailMin} max={row.retailMax} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <PricesCategoryTableBlock rows={group.rows} />
             </article>
           ))}
         </section>

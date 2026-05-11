@@ -5,8 +5,9 @@ import {
   BrowseTreeIcons,
 } from '@/features/browse-layout/components/browse-filter-controls';
 import type { ClientCategory } from '@/types';
+import { Input } from '@/ui/input';
 import { cn } from '@/utils';
-import { ChevronDown, ChevronLeft } from 'lucide-react';
+import { ChevronDown, ChevronLeft, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 function findAncestorIds(nodes: ClientCategory[], targetId: string): string[] {
@@ -21,6 +22,35 @@ function findAncestorIds(nodes: ClientCategory[], targetId: string): string[] {
     return null;
   };
   return walk(nodes, []) ?? [];
+}
+
+function filterCategoryTree(nodes: ClientCategory[], query: string): ClientCategory[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return nodes;
+
+  return nodes.reduce<ClientCategory[]>((acc, node) => {
+    const children = node.children ? filterCategoryTree(node.children, normalizedQuery) : [];
+    const isMatched = node.name.toLowerCase().includes(normalizedQuery);
+
+    if (isMatched || children.length > 0) {
+      acc.push({ ...node, children });
+    }
+    return acc;
+  }, []);
+}
+
+function collectExpandableIds(nodes: ClientCategory[]): Set<string> {
+  const ids = new Set<string>();
+  const walk = (items: ClientCategory[]) => {
+    for (const item of items) {
+      if (item.children?.length) {
+        ids.add(item.id);
+        walk(item.children);
+      }
+    }
+  };
+  walk(nodes);
+  return ids;
 }
 
 function CategoryFilterRow({
@@ -61,18 +91,18 @@ function CategoryFilterRow({
             type="button"
             onClick={() => onToggleExpand(node.id)}
             className={cn(
-              'flex shrink-0 cursor-pointer items-center justify-center rounded border border-border/70 bg-muted/40 text-muted-foreground transition-colors',
+              'flex shrink-0 cursor-pointer items-center justify-center rounded border border-border bg-muted/60 text-foreground/90 transition-colors',
               'hover:bg-muted hover:text-foreground',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              compact ? 'h-5 w-5 border-border/60' : 'h-7 w-7 border-border/80 bg-muted/50'
+              compact ? 'h-6 w-6 border-border/90' : 'h-8 w-8 border-border bg-muted/70'
             )}
             aria-label={isExpanded ? 'بستن زیردسته‌ها' : 'باز کردن زیردسته‌ها'}
           >
             {compact ? (
               isExpanded ? (
-                <ChevronDown className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
               ) : (
-                <ChevronLeft className="h-2.5 w-2.5 shrink-0" aria-hidden />
+                <ChevronLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
               )
             ) : isExpanded ? (
               BrowseTreeIcons.expand
@@ -81,7 +111,7 @@ function CategoryFilterRow({
             )}
           </button>
         ) : (
-          <span className={cn('shrink-0', compact ? 'h-5 w-5' : 'h-7 w-7')} aria-hidden />
+          <span className={cn('shrink-0', compact ? 'h-6 w-6' : 'h-8 w-8')} aria-hidden />
         )}
 
         <button
@@ -150,6 +180,26 @@ export function BrowseFilterCategoryTree({
   compact = false,
 }: BrowseFilterCategoryTreeProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredCategories = (() => {
+    if (!searchQuery.trim()) return categories;
+    return filterCategoryTree(categories, searchQuery);
+  })();
+
+  const isSearching = searchQuery.trim().length > 0;
+  const searchableExpandedIds = (() => collectExpandableIds(filteredCategories))();
+  const activeExpandedIds = isSearching ? searchableExpandedIds : expandedIds;
+
+  const handleToggleExpand = (id: string) => {
+    if (isSearching) return;
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!selectedCategoryId || categories.length === 0) return;
@@ -162,15 +212,6 @@ export function BrowseFilterCategoryTree({
     });
   }, [categories, selectedCategoryId]);
 
-  const handleToggleExpand = (id: string) => {
-    setExpandedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const handleToggleSelect = (node: ClientCategory) => {
     if (selectedCategoryId === node.id) {
       onClearCategory?.();
@@ -181,30 +222,54 @@ export function BrowseFilterCategoryTree({
 
   return (
     <div className={cn('space-y-0', className)}>
-      <div className="space-y-0 py-0" role="tree" aria-label="دسته‌بندی‌ها">
-        {categories.length === 0 ? (
-          <p
-            className={cn(
-              'px-1 py-2 text-center text-muted-foreground',
-              compact ? 'text-[12px]' : 'text-[13px]'
+      <div className="space-y-2">
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="جستجو در دسته‌بندی‌ها"
+            className="h-10 rounded-md border-border bg-background pr-12 pl-3 text-right text-[13px] placeholder:text-right md:h-9"
+          />
+        </div>
+
+        <div
+          className={cn(
+            'category-filter-scroll min-h-0 overflow-y-auto',
+            // سقف ارتفاع برای اینکه لیست زیاد، خودش اسکرول بخورد.
+            compact ? 'max-h-[260px]' : 'max-h-[300px]',
+            'py-0'
+          )}
+        >
+          <div className="space-y-0 py-0" role="tree" aria-label="دسته‌بندی‌ها">
+            {filteredCategories.length === 0 ? (
+              <p
+                className={cn(
+                  'px-1 py-2 text-center text-muted-foreground',
+                  compact ? 'text-[12px]' : 'text-[13px]'
+                )}
+              >
+                {isSearching ? 'نتیجه‌ای برای جستجوی شما پیدا نشد.' : 'دسته‌ای موجود نیست.'}
+              </p>
+            ) : (
+              filteredCategories.map((node) => (
+                <CategoryFilterRow
+                  key={node.id}
+                  node={node}
+                  depth={0}
+                  expandedIds={activeExpandedIds}
+                  selectedCategoryId={selectedCategoryId}
+                  onToggleExpand={handleToggleExpand}
+                  onToggleSelect={handleToggleSelect}
+                  compact={compact}
+                />
+              ))
             )}
-          >
-            دسته‌ای موجود نیست.
-          </p>
-        ) : (
-          categories.map((node) => (
-            <CategoryFilterRow
-              key={node.id}
-              node={node}
-              depth={0}
-              expandedIds={expandedIds}
-              selectedCategoryId={selectedCategoryId}
-              onToggleExpand={handleToggleExpand}
-              onToggleSelect={handleToggleSelect}
-              compact={compact}
-            />
-          ))
-        )}
+          </div>
+        </div>
       </div>
 
       {selectedCategoryId && onClearCategory ? (
@@ -265,38 +330,53 @@ export function BrowseFilterCategoryTreeSkeleton({
   const count = Math.min(Math.max(rows, 1), SKELETON_ROW_KEYS.length);
   const indents = compact ? ([0, 0, 10, 10, 20, 10, 0, 10] as const) : SKELETON_INDENTS_PX;
   return (
-    <div className="space-y-0 py-0" aria-hidden="true">
-      {SKELETON_ROW_KEYS.slice(0, count).map((rowKey, i) => {
-        const indent = indents[i % indents.length];
-        const w = SKELETON_TEXT_WIDTHS[i % SKELETON_TEXT_WIDTHS.length];
-        return (
-          <div
-            key={rowKey}
-            className={cn('flex items-center gap-1', compact ? 'min-h-6 py-2' : 'min-h-8 py-2.5')}
-            style={{ paddingInlineStart: indent }}
-          >
-            <div
-              className={cn(
-                'shrink-0 animate-pulse rounded-md bg-muted/90',
-                compact ? 'h-5 w-5' : 'h-7 w-7'
-              )}
-            />
-            <div
-              className={cn(
-                'shrink-0 animate-pulse rounded-[5px] bg-muted/90',
-                compact ? 'h-2.5 w-2.5' : 'h-4 w-4'
-              )}
-            />
-            <div
-              className={cn(
-                'min-w-0 flex-1 animate-pulse rounded bg-muted/90',
-                compact ? 'h-[13px]' : 'h-[15px]',
-                w
-              )}
-            />
-          </div>
-        );
-      })}
+    <div className="space-y-2 py-0" aria-hidden="true">
+      <div className="relative">
+        <div className="h-9 w-full rounded-md bg-muted/80" />
+      </div>
+      <div
+        className={cn(
+          'category-filter-scroll overflow-y-auto py-0',
+          compact ? 'max-h-[260px]' : 'max-h-[300px]'
+        )}
+      >
+        <div className="space-y-0 py-0">
+          {SKELETON_ROW_KEYS.slice(0, count).map((rowKey, i) => {
+            const indent = indents[i % indents.length];
+            const w = SKELETON_TEXT_WIDTHS[i % SKELETON_TEXT_WIDTHS.length];
+            return (
+              <div
+                key={rowKey}
+                className={cn(
+                  'flex items-center gap-1',
+                  compact ? 'min-h-6 py-2' : 'min-h-8 py-2.5'
+                )}
+                style={{ paddingInlineStart: indent }}
+              >
+                <div
+                  className={cn(
+                    'shrink-0 animate-pulse rounded-md bg-muted/90',
+                    compact ? 'h-5 w-5' : 'h-7 w-7'
+                  )}
+                />
+                <div
+                  className={cn(
+                    'shrink-0 animate-pulse rounded-[5px] bg-muted/90',
+                    compact ? 'h-2.5 w-2.5' : 'h-4 w-4'
+                  )}
+                />
+                <div
+                  className={cn(
+                    'min-w-0 flex-1 animate-pulse rounded bg-muted/90',
+                    compact ? 'h-[13px]' : 'h-[15px]',
+                    w
+                  )}
+                />
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }

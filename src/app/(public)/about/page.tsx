@@ -102,7 +102,7 @@ const STATS = [
 
 export default function AboutPage() {
   return (
-    <div dir="rtl" className="bg-background px-4 py-10 sm:px-6">
+    <div dir="rtl" className="bg-background px-4 py-8 sm:px-6 md:py-10">
       <div className="mx-auto w-full max-w-[1280px]">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
@@ -119,7 +119,7 @@ export default function AboutPage() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[308px_minmax(0,1fr)]">
-          <aside className="sticky top-24 flex flex-col gap-4">
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
             <Card className="border-border p-5 shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               <div className="mb-4 flex items-center gap-2.5 text-base font-bold text-foreground">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -170,22 +170,22 @@ export default function AboutPage() {
           <div className="min-w-0">
             <Card className="mb-5 border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               <div
-                className="rounded-b-ee rounded-t-lg bg-card p-7"
+                className="rounded-b-ee rounded-t-lg bg-card p-5 md:p-7"
                 style={{
                   background:
                     'linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, var(--primary) 10%) 0%, var(--card) 100%)',
                 }}
               >
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-                  <h1 className="text-[36px] font-extrabold leading-[1.4] text-foreground">
+                  <h1 className="text-[28px] font-extrabold leading-[1.35] text-foreground sm:text-[32px] md:text-[36px]">
                     درباره ما
                   </h1>
                 </div>
-                <p className="text-[15px] leading-8 text-muted-foreground">
+                <p className="text-[14px] leading-7 text-muted-foreground sm:text-[15px] sm:leading-8">
                   «بازار ضایعات» پلتفرم آنلاین خرید و فروش ضایعات و مواد بازیافتی. با ما، معاملات
                   امن و شفاف را تجربه کنید.
                 </p>
-                <div className="mt-5 grid grid-cols-3 gap-3">
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {STATS.map((stat) => (
                     <div
                       key={stat.label}
@@ -205,16 +205,16 @@ export default function AboutPage() {
                 id={section.id}
                 className="mb-6 border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]"
               >
-                <div className="border-b border-border px-7 py-6">
+                <div className="border-b border-border px-5 py-5 md:px-7 md:py-6">
                   <div className="flex items-center gap-3">
                     <div className="h-[26px] w-[6px] rounded-full bg-primary" />
-                    <h2 className="text-[22px] font-extrabold leading-[1.6] text-foreground">
+                    <h2 className="text-[18px] font-extrabold leading-[1.6] text-foreground sm:text-[20px] md:text-[22px]">
                       {section.title}
                     </h2>
                   </div>
                 </div>
-                <div className="px-7 py-7">
-                  <div className="text-[15px] leading-[2.15] text-foreground [&>p]:mb-3.5 [&>ul]:mt-2.5 [&>ul]:pr-5 [&>ul>li]:mb-2.5 [&>ul>li]:text-muted-foreground">
+                <div className="px-5 py-5 md:px-7 md:py-7">
+                  <div className="text-[14px] leading-[2.05] text-foreground sm:text-[15px] sm:leading-[2.15] [&>p]:mb-3.5 [&>ul]:mt-2.5 [&>ul]:pr-5 [&>ul>li]:mb-2.5 [&>ul>li]:text-muted-foreground">
                     {section.content}
                   </div>
                 </div>

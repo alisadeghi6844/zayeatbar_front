@@ -10,12 +10,12 @@ function InfoRow({
 }: { icon: ReactNode; label: string; value: ReactNode; valueClassName?: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground max-sm:text-[11.5px]">
         {icon}
         {label}
       </div>
       <div
-        className={`text-base font-bold leading-relaxed text-foreground ${valueClassName ?? ''}`}
+        className={`text-base font-bold leading-relaxed text-foreground max-sm:text-[15.5px] ${valueClassName ?? ''}`}
       >
         {value}
       </div>

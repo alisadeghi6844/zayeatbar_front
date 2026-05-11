@@ -15,10 +15,10 @@ export type ListingDetailGalleryProps = {
 
 /** تامبنیل‌های صفحهٔ جزئیات (کمی بزرگ‌تر از قبل) */
 const THUMB_SLIDE_LIGHT =
-  'min-w-0 shrink-0 grow-0 basis-[calc(55%-0.35rem)] sm:basis-[calc(37.5%-0.42rem)] md:basis-[calc(28.571%-0.4rem)]';
+  'min-w-0 shrink-0 grow-0 basis-[calc(34%-0.35rem)] sm:basis-[calc(29%-0.42rem)] md:basis-[calc(28.571%-0.4rem)]';
 /** تامبنیل‌های لایت‌باکس (کمی کوچک‌تر) */
 const THUMB_SLIDE_DARK =
-  'min-w-0 shrink-0 grow-0 basis-[calc(20%-0.26rem)] sm:basis-[calc(16.666%-0.28rem)] md:basis-[calc(14.285%-0.3rem)]';
+  'min-w-0 shrink-0 grow-0 basis-[calc(16.666%-0.26rem)] sm:basis-[calc(14.285%-0.28rem)] md:basis-[calc(14.285%-0.3rem)]';
 
 type ThumbRailProps = {
   items: ListingGalleryItem[];

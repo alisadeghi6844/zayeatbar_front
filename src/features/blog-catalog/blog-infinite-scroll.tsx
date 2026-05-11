@@ -15,13 +15,15 @@ import {
   fetchPublicBlogPosts,
 } from '@/lib/public-blog-fetch';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef } from 'react';
 
 type Props = {
   initialPosts: PublicBlogPost[];
   initialMeta: PublicBlogPostsMeta;
   query: BlogCatalogQuery;
   fetchQuery: BlogCatalogQuery;
+  /** ریشهٔ اسکرول برای IntersectionObserver وقتی اسکرول داخل ظرف است (مثل موبایل کاتالوگ). */
+  intersectionRootRef?: RefObject<HTMLDivElement>;
 };
 
 function flattenPages(pages: Array<{ posts: PublicBlogPost[] }> | undefined): PublicBlogPost[] {
@@ -38,7 +40,13 @@ function flattenPages(pages: Array<{ posts: PublicBlogPost[] }> | undefined): Pu
   return out;
 }
 
-export function BlogInfiniteScroll({ initialPosts, initialMeta, query, fetchQuery }: Props) {
+export function BlogInfiniteScroll({
+  initialPosts,
+  initialMeta,
+  query,
+  fetchQuery,
+  intersectionRootRef,
+}: Props) {
   const stableFetchKey = useMemo(() => blogCatalogQueryStableKey(fetchQuery), [fetchQuery]);
   const syncWithSsr = useMemo(
     () => blogCatalogQueryStableKey(query) === blogCatalogQueryStableKey(fetchQuery),
@@ -76,16 +84,17 @@ export function BlogInfiniteScroll({ initialPosts, initialMeta, query, fetchQuer
   useEffect(() => {
     const node = sentinelRef.current;
     if (!node) return;
+    const root = intersectionRootRef?.current ?? null;
     const observer = new IntersectionObserver(
       (entries) => {
         const hit = entries.some((e) => e.isIntersecting);
         if (hit && hasNext && !fetchingNext) void fetchNext();
       },
-      { root: null, rootMargin: '280px 0px 0px 0px', threshold: 0 }
+      { root, rootMargin: '280px 0px 0px 0px', threshold: 0 }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNext, hasNext, fetchingNext]);
+  }, [fetchNext, hasNext, fetchingNext, intersectionRootRef]);
 
   return (
     <>

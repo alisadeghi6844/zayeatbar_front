@@ -1,8 +1,16 @@
+'use client';
+
 import { ROUTES } from '@/constants';
+import {
+  normalizeIranMobile,
+  useContactForm,
+} from '@/features/contact/validation/contact-form-validation';
+import { useToast } from '@/hooks';
+import { ContactService } from '@/services';
+import { ValidatedInput, ValidatedTextarea } from '@/shared/components/common/validated-input';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
-import { Input } from '@/ui/input';
-import { Textarea } from '@/ui/textarea';
+import { useMutation } from '@tanstack/react-query';
 import { ChevronLeft, Clock, Headphones, List, MapPin, Phone, Send } from 'lucide-react';
 import Link from 'next/link';
 
@@ -37,6 +45,39 @@ const FAQ_LINKS = [
 ];
 
 export default function ContactPage() {
+  const { toast } = useToast();
+  const { register, handleSubmit, handleInvalidSubmit, reset, formState } = useContactForm();
+  const { errors } = formState;
+
+  const submitContact = useMutation({
+    mutationFn: ContactService.create,
+    onSuccess: () => {
+      toast({
+        title: 'پیام شما ثبت شد',
+        description: 'در سریع ترین زمان ممکن با شما تماس می گیریم.',
+      });
+      reset();
+    },
+    onError: () => {
+      toast({
+        title: 'ارسال پیام ناموفق بود',
+        description: 'لطفا دوباره تلاش کنید.',
+        variant: 'destructive',
+      });
+    },
+  });
+
+  const onSubmit = handleSubmit(async (values) => {
+    await submitContact.mutateAsync({
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      phone: normalizeIranMobile(values.phone),
+      email: values.email?.trim() ? values.email.trim() : undefined,
+      subject: values.subject.trim(),
+      message: values.message.trim(),
+    });
+  }, handleInvalidSubmit);
+
   return (
     <div dir="rtl" className="bg-background px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-[1280px]">
@@ -145,61 +186,95 @@ export default function ContactPage() {
                 </div>
               </div>
               <div className="p-7">
-                <form className="flex flex-col gap-5">
+                <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
-                      <label htmlFor="name" className="text-sm font-medium text-foreground">
-                        نام و نام خانوادگی
+                      <label htmlFor="firstName" className="text-sm font-medium text-foreground">
+                        نام <span className="mr-1 text-destructive">*</span>
                       </label>
-                      <Input id="name" type="text" placeholder="مثال: علی محمدی" className="h-11" />
+                      <ValidatedInput
+                        id="firstName"
+                        type="text"
+                        placeholder="مثال: علی"
+                        className="h-11"
+                        errorMessage={errors.firstName?.message}
+                        {...register('firstName')}
+                      />
                     </div>
                     <div className="flex flex-col gap-2">
-                      <label htmlFor="phone" className="text-sm font-medium text-foreground">
-                        شماره تماس
+                      <label htmlFor="lastName" className="text-sm font-medium text-foreground">
+                        نام خانوادگی <span className="mr-1 text-destructive">*</span>
                       </label>
-                      <Input
+                      <ValidatedInput
+                        id="lastName"
+                        type="text"
+                        placeholder="مثال: محمدی"
+                        className="h-11"
+                        errorMessage={errors.lastName?.message}
+                        {...register('lastName')}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="phone" className="text-sm font-medium text-foreground">
+                        شماره تماس <span className="mr-1 text-destructive">*</span>
+                      </label>
+                      <ValidatedInput
                         id="phone"
                         type="tel"
                         placeholder="مثال: ۰۹۱۲۱۲۳۴۵۶۷"
                         className="h-11"
                         dir="ltr"
+                        errorMessage={errors.phone?.message}
+                        {...register('phone')}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <label htmlFor="email" className="text-sm font-medium text-foreground">
+                        پست الکترونیکی <span className="text-muted-foreground">(اختیاری)</span>
+                      </label>
+                      <ValidatedInput
+                        id="email"
+                        type="email"
+                        placeholder="مثال: example@email.com"
+                        className="h-11"
+                        dir="ltr"
+                        errorMessage={errors.email?.message}
+                        {...register('email')}
                       />
                     </div>
                   </div>
                   <div className="flex flex-col gap-2">
-                    <label htmlFor="email" className="text-sm font-medium text-foreground">
-                      پست الکترونیکی
-                    </label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="مثال: example@email.com"
-                      className="h-11"
-                      dir="ltr"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-2">
                     <label htmlFor="subject" className="text-sm font-medium text-foreground">
-                      موضوع
+                      موضوع <span className="mr-1 text-destructive">*</span>
                     </label>
-                    <Input
+                    <ValidatedInput
                       id="subject"
                       type="text"
                       placeholder="موضوع پیام خود را وارد کنید"
                       className="h-11"
+                      errorMessage={errors.subject?.message}
+                      {...register('subject')}
                     />
                   </div>
                   <div className="flex flex-col gap-2">
                     <label htmlFor="message" className="text-sm font-medium text-foreground">
-                      پیام
+                      پیام <span className="mr-1 text-destructive">*</span>
                     </label>
-                    <Textarea
+                    <ValidatedTextarea
                       id="message"
                       placeholder="پیام خود را بنویسید..."
                       className="min-h-[120px] resize-none"
+                      errorMessage={errors.message?.message}
+                      {...register('message')}
                     />
                   </div>
-                  <Button type="submit" className="h-11 gap-2 self-start px-6">
+                  <Button
+                    type="submit"
+                    className="h-11 gap-2 self-start px-6"
+                    loading={submitContact.isPending}
+                  >
                     <Send className="h-4 w-4" />
                     ارسال پیام
                   </Button>

@@ -10,10 +10,11 @@ import {
 } from '@/features/browse-layout/lib/listing-catalog-mappers';
 import type { Listing } from '@/types';
 import { cn } from '@/utils';
+import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 
 function ListingCardItem({ listing }: { listing: Listing }) {
   const imageSrc = listingPrimaryImageUrl(listing);
@@ -25,7 +26,7 @@ function ListingCardItem({ listing }: { listing: Listing }) {
   return (
     <Link
       href={ROUTES.LISTING_PUBLIC_DETAIL(listing.id)}
-      className="w-[258px] shrink-0 bg-card border-2 border-border rounded-lg overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow"
+      className="block w-full shrink-0 overflow-hidden rounded-lg border-2 border-border bg-card shadow-sm transition-shadow hover:shadow-md flex flex-col"
     >
       <div className="relative h-[124px] bg-secondary">
         <Image
@@ -37,10 +38,10 @@ function ListingCardItem({ listing }: { listing: Listing }) {
           sizes="258px"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-black/40" />
-        <div className="absolute top-3 right-3 left-3 flex justify-between items-start gap-3">
+        <div className="absolute right-3 top-3 left-3 flex items-start justify-between gap-3">
           <div
             className={cn(
-              'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-bold bg-white/92 whitespace-nowrap',
+              'inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[11px] font-bold whitespace-nowrap',
               listing.type === 'SELL' ? 'text-primary' : 'text-emerald-600'
             )}
           >
@@ -50,14 +51,14 @@ function ListingCardItem({ listing }: { listing: Listing }) {
         </div>
       </div>
 
-      <div className="p-3 flex flex-col gap-2 flex-1">
-        <div className="text-[14px] font-bold text-foreground leading-6 min-h-[25px] line-clamp-2">
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <div className="line-clamp-2 min-h-[25px] text-[14px] font-bold leading-6 text-foreground">
           {listing.title}
         </div>
 
         {subtitle ? (
-          <div className="bg-background rounded-md px-2.5 py-2">
-            <div className="text-sm font-semibold text-foreground truncate">{subtitle}</div>
+          <div className="rounded-md bg-background px-2.5 py-2">
+            <div className="truncate text-sm font-semibold text-foreground">{subtitle}</div>
           </div>
         ) : null}
 
@@ -66,15 +67,15 @@ function ListingCardItem({ listing }: { listing: Listing }) {
           <span className="truncate leading-5">{location}</span>
         </div>
 
-        <div className="mt-auto pt-2 border-t border-muted/80 flex justify-between items-end gap-2">
+        <div className="mt-auto flex items-end justify-between gap-2 border-t border-muted/80 pt-2">
           <div>
-            <div className="text-[11px] text-muted-foreground mb-1 whitespace-nowrap">قیمت</div>
-            <div className="text-[14px] font-extrabold text-foreground truncate">{main}</div>
+            <div className="mb-1 whitespace-nowrap text-[11px] text-muted-foreground">قیمت</div>
+            <div className="truncate text-[14px] font-extrabold text-foreground">{main}</div>
             {unitSuffix ? (
-              <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{unitSuffix}</div>
+              <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{unitSuffix}</div>
             ) : null}
           </div>
-          <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap shrink-0">
+          <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">
             {relativeTime ?? '-'}
           </span>
         </div>
@@ -90,137 +91,76 @@ export function RelatedListingsSlider({
   title?: string;
   listings: Listing[];
 }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const dragStateRef = useRef<{
-    isDown: boolean;
-    startX: number;
-    startScrollLeft: number;
-    moved: boolean;
-    pointerId: number | null;
-    captured: boolean;
-  }>({
-    isDown: false,
-    startX: 0,
-    startScrollLeft: 0,
-    moved: false,
-    pointerId: null,
-    captured: false,
-  });
-
   const safeListings = useMemo(() => listings ?? [], [listings]);
+  const slideCount = safeListings.length;
+  const listingsReinitKey = useMemo(() => safeListings.map((l) => l.id).join(','), [safeListings]);
 
-  const scroll = (dir: 'prev' | 'next') => {
-    if (!scrollRef.current) return;
-    scrollRef.current.scrollBy({ left: dir === 'prev' ? 310 : -310, behavior: 'smooth' });
-  };
+  const emblaOptions = useMemo(() => {
+    void listingsReinitKey;
+    return {
+      axis: 'x' as const,
+      direction: 'rtl' as const,
+      loop: false,
+      align: 'start' as const,
+      containScroll: slideCount > 1 ? ('trimSnaps' as const) : undefined,
+      dragFree: true,
+      skipSnaps: true,
+      slidesToScroll: 1,
+    };
+  }, [slideCount, listingsReinitKey]);
 
-  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    dragStateRef.current.isDown = true;
-    dragStateRef.current.pointerId = e.pointerId;
-    dragStateRef.current.startX = e.clientX;
-    dragStateRef.current.startScrollLeft = el.scrollLeft;
-    dragStateRef.current.moved = false;
-    dragStateRef.current.captured = false;
-  };
+  const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions, []);
 
-  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    const state = dragStateRef.current;
-    if (!el || !state.isDown) return;
-    if (state.pointerId !== e.pointerId) return;
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit(emblaOptions);
+    emblaApi.scrollTo(0, true);
+  }, [emblaApi, emblaOptions]);
 
-    const dx = e.clientX - state.startX;
-    const threshold = 8;
-    if (!state.moved) {
-      if (Math.abs(dx) < threshold) return;
-      state.moved = true;
-    }
-
-    if (!state.captured) {
-      state.captured = true;
-      el.setPointerCapture(e.pointerId);
-    }
-
-    el.scrollLeft = state.startScrollLeft - dx;
-    if (state.moved) e.preventDefault();
-  };
-
-  const endDrag: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    const state = dragStateRef.current;
-    if (!el || !state.isDown) return;
-    if (state.pointerId !== e.pointerId) return;
-
-    state.isDown = false;
-    state.pointerId = null;
-    state.captured = false;
-    try {
-      el.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
-  };
-
-  const onClickCapture: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    if (!dragStateRef.current.moved) return;
-    e.preventDefault();
-    e.stopPropagation();
-    dragStateRef.current.moved = false;
-  };
-
-  const onContextMenu: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    if (!dragStateRef.current.isDown && !dragStateRef.current.moved) return;
-    e.preventDefault();
-  };
-
-  const onDragStart: React.DragEventHandler<HTMLDivElement> = (e) => {
-    e.preventDefault();
-  };
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
 
   if (!safeListings || safeListings.length === 0) return null;
 
   return (
-    <section className="py-12 bg-card">
-      <div className="w-full max-w-[1280px] mx-auto px-6">
-        <h2 className="text-[22px] font-bold text-foreground text-right mb-5">{title}</h2>
+    <section className="bg-card py-10 md:py-12 md:max-[998px]:py-10">
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 md:max-[998px]:px-5">
+        <h2 className="mb-5 text-right text-[22px] font-bold text-foreground md:max-[998px]:mb-4 md:max-[998px]:text-[20px]">
+          {title}
+        </h2>
 
         <div className="relative">
           <button
             type="button"
-            onClick={() => scroll('prev')}
+            onClick={scrollPrev}
             aria-label="اسلاید قبلی"
-            className="absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-background/95 border border-border text-foreground flex items-center justify-center shadow-sm"
+            className="absolute right-0 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm md:flex md:max-[998px]:h-8 md:max-[998px]:w-8"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => scroll('next')}
+            onClick={scrollNext}
             aria-label="اسلاید بعدی"
-            className="absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-background/95 border border-border text-foreground flex items-center justify-center shadow-sm"
+            className="absolute left-0 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm md:flex md:max-[998px]:h-8 md:max-[998px]:w-8"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-4 overflow-x-auto px-11 pb-2 scrollbar-none select-none cursor-grab active:cursor-grabbing"
-            style={{ scrollbarWidth: 'none', touchAction: 'pan-y' }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onPointerLeave={endDrag}
-            onClickCapture={onClickCapture}
-            onContextMenu={onContextMenu}
-            onDragStart={onDragStart}
-          >
-            {safeListings.map((listing) => (
-              <ListingCardItem key={listing.id} listing={listing} />
-            ))}
+          <div className="md:px-11 md:max-[998px]:px-8">
+            <div
+              ref={emblaRef}
+              className="overflow-hidden pb-2 [-webkit-tap-highlight-color:transparent]"
+              dir="rtl"
+            >
+              <div className="flex touch-pan-x gap-4 md:max-[998px]:gap-3">
+                {safeListings.map((listing) => (
+                  <div key={listing.id} className="min-w-0 shrink-0 flex-[0_0_258px]">
+                    <ListingCardItem listing={listing} />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>

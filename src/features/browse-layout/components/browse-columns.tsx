@@ -1,5 +1,5 @@
 import { cn } from '@/utils';
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, RefObject } from 'react';
 
 export function BrowseListingBody({
   className,
@@ -8,6 +8,7 @@ export function BrowseListingBody({
   filters,
   toolbar,
   children,
+  resultsScrollRef,
 }: {
   className?: string;
   /** کلاس اختیاری روی خود ستون فیلتر (`aside`) برای override ارتفاع/عرض در صفحات خاص */
@@ -17,6 +18,8 @@ export function BrowseListingBody({
   filters: ReactNode;
   toolbar?: ReactNode;
   children: ReactNode;
+  /** ظرف اسکرول عمودی نتایج — برای IntersectionObserver اینفینیتی اسکرول */
+  resultsScrollRef?: RefObject<HTMLDivElement>;
 }) {
   return (
     <div
@@ -30,9 +33,9 @@ export function BrowseListingBody({
       <aside
         className={cn(
           'flex min-h-[60vh] w-full min-w-0 shrink-0 flex-col overflow-hidden pb-2 pt-0',
-          /* ارتفاع ثابت و کمتر از قبل؛ دسکتاپ از ردیف بلندتر جدا می‌شود تا ستون کوتاه‌تر باشد */
+          /* موبایل/تبلت: سقف ارتفاع برای جلوگیری از اسکرول بیش از حد پنل */
           'h-[min(260px,30dvh)] max-h-[min(260px,30dvh)] sm:h-[min(288px,33dvh)] sm:max-h-[min(288px,33dvh)]',
-          'lg:self-start lg:h-[min(100%,56dvh)] lg:max-h-[min(100%,56dvh)] lg:w-[300px] lg:min-w-[300px] lg:max-w-[300px] lg:shrink-0 lg:pb-0 lg:pt-0',
+          'lg:self-stretch lg:h-full lg:max-h-none lg:w-[300px] lg:min-w-[300px] lg:max-w-[300px] lg:shrink-0 lg:pb-0 lg:pt-0',
           filtersColumnClassName
         )}
       >
@@ -47,7 +50,10 @@ export function BrowseListingBody({
       </aside>
       <section className="flex min-h-[60vh] min-w-0 flex-1 flex-col overflow-hidden lg:min-h-[60vh]">
         {toolbar ? <div className="mb-3 shrink-0 lg:mb-4">{toolbar}</div> : null}
-        <div className="listings-results-scroll min-h-[60vh] flex-1 max-h overflow-x-hidden overflow-y-auto overscroll-y-contain">
+        <div
+          ref={resultsScrollRef}
+          className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+        >
           {children}
         </div>
       </section>
@@ -167,7 +173,7 @@ export function BrowseResultsGrid({
   return (
     <div
       className={cn(
-        'grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-[14px] lg:grid-cols-3 lg:gap-[18px]',
+        'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-[14px] lg:grid-cols-2 [@media(min-width:1300px)]:grid-cols-3 [@media(min-width:1300px)]:gap-[18px]',
         className
       )}
       {...rest}

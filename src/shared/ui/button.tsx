@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import * as React from 'react';
 
 const buttonVariants = cva(
-  'inline-flex !cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:!cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex !cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:!cursor-not-allowed disabled:opacity-50 md:max-[998px]:gap-1.5 md:max-[998px]:text-[13px] [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 md:max-[998px]:[&_svg]:size-3.5',
   {
     variants: {
       variant: {
@@ -22,11 +22,11 @@ const buttonVariants = cva(
         info: 'bg-blue-600 text-white shadow hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800',
       },
       size: {
-        default: 'h-9 px-4 py-2',
+        default: 'h-9 px-4 py-2 md:max-[998px]:h-8.5 md:max-[998px]:px-3',
         sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-10 rounded-md px-8',
-        xl: 'h-12 rounded-md px-10 text-base',
-        icon: 'h-9 w-9',
+        lg: 'h-10 rounded-md px-8 md:max-[998px]:h-9 md:max-[998px]:px-6',
+        xl: 'h-12 rounded-md px-10 text-base md:max-[998px]:h-10 md:max-[998px]:px-8 md:max-[998px]:text-sm',
+        icon: 'h-9 w-9 md:max-[998px]:h-8 md:max-[998px]:w-8',
         'icon-sm': 'h-8 w-8',
         'icon-lg': 'h-10 w-10',
         'icon-xl': 'h-12 w-12',

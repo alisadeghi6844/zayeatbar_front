@@ -28,7 +28,7 @@ export default function ListingsSegmentLayout({ children }: { children: ReactNod
 
   if (!isCatalog) return <>{children}</>;
   return (
-    <div className="flex h-[calc(100dvh-8.5rem-16px)] max-h-[calc(100dvh-8.5rem-16px)] min-h-0 flex-1 flex-col overflow-hidden overscroll-none">
+    <div className="flex h-[calc(100dvh-6rem-16px)] max-h-[calc(100dvh-6rem-16px)] min-h-0 flex-1 flex-col overflow-hidden px-0 overscroll-none max-sm:px-2">
       {children}
     </div>
   );

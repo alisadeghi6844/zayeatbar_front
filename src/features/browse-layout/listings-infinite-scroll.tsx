@@ -23,7 +23,7 @@ import {
 import { ListingService } from '@/services';
 import type { Listing, PublicListingsMeta } from '@/types';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef } from 'react';
 
 const SKELETON_KEYS = ['sk-a', 'sk-b', 'sk-c', 'sk-d', 'sk-e', 'sk-f'] as const;
 
@@ -34,6 +34,11 @@ export type ListingsInfiniteScrollProps = {
   query: CatalogQuery;
   /** کوئری ارسالی به `GET .../listings` — معمولاً دیبانس‌شده تا درخواست‌های پشت‌سرهم کم شود */
   fetchQuery: CatalogQuery;
+  /**
+   * ریشهٔ اسکرول برای IntersectionObserver (مثلاً همان div با overflow-y-auto).
+   * وقتی `document` اسکرول نمی‌شود و اسکرول داخل یک ظرف است، باید تنظیم شود.
+   */
+  intersectionRootRef?: RefObject<HTMLDivElement>;
 };
 
 function flattenPages(pages: Array<{ listings: Listing[] }> | undefined): Listing[] {
@@ -50,11 +55,24 @@ function flattenPages(pages: Array<{ listings: Listing[] }> | undefined): Listin
   return out;
 }
 
+function splitCategoryAndVolume(subtitle: string | undefined): {
+  categoryLine?: string;
+} {
+  const raw = (subtitle ?? '').trim();
+  if (!raw) return { categoryLine: undefined };
+  const [categoryPart, volumePart] = raw.split(' · ').map((s) => s.trim());
+  if (categoryPart && volumePart) {
+    return { categoryLine: categoryPart };
+  }
+  return { categoryLine: raw };
+}
+
 export function ListingsInfiniteScroll({
   initialListings,
   initialMeta,
   query,
   fetchQuery,
+  intersectionRootRef,
 }: ListingsInfiniteScrollProps) {
   const stableFetchKey = useMemo(() => catalogQueryStableKey(fetchQuery), [fetchQuery]);
   const syncWithSsr = useMemo(
@@ -94,6 +112,7 @@ export function ListingsInfiniteScroll({
   useEffect(() => {
     const node = sentinelRef.current;
     if (!node) return;
+    const root = intersectionRootRef?.current ?? null;
     const observer = new IntersectionObserver(
       (entries) => {
         const hit = entries.some((e) => e.isIntersecting);
@@ -101,11 +120,11 @@ export function ListingsInfiniteScroll({
           void fetchNext();
         }
       },
-      { root: null, rootMargin: '280px 0px 0px 0px', threshold: 0 }
+      { root, rootMargin: '280px 0px 0px 0px', threshold: 0 }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNext, hasNext, fetchingNext]);
+  }, [fetchNext, fetchingNext, hasNext, intersectionRootRef]);
 
   return (
     <>
@@ -119,6 +138,7 @@ export function ListingsInfiniteScroll({
             const img = listingPrimaryImageUrl(listing);
             const { badgeLabel, listingKind } = listingTypeToCard(listing.type);
             const { main, unitSuffix } = formatListingPriceParts(listing);
+            const { categoryLine } = splitCategoryAndVolume(listingSubtitle(listing));
             return (
               <BrowseListingCard
                 key={listing.id}
@@ -130,7 +150,7 @@ export function ListingsInfiniteScroll({
                 locationLine={listingLocationLine(listing)}
                 timeLine={formatListingRelativeTime(listing.createdAt)}
                 title={listing.title}
-                subtitle={listingSubtitle(listing)}
+                subtitle={categoryLine}
                 priceLine={main}
                 priceUnitSuffix={unitSuffix}
                 footerHighlight={listing.isFeatured ? 'ویژه' : undefined}

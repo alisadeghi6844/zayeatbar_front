@@ -1,10 +1,15 @@
 'use client';
 
+import { config } from '@/config';
 import { ROUTES } from '@/constants';
 import { DashboardHeader } from '@/features/dashboard/components/dashboard-header';
 import { DashboardSidebar } from '@/features/dashboard/components/dashboard-sidebar';
+import { PublicMobileBottomNav } from '@/features/layout/components/public-mobile-bottom-nav';
+import { MobileScreenHeader } from '@/shared/components/layout/mobile-screen-header';
 import { useMe } from '@/shared/hooks';
 import { useAuthStore } from '@/store';
+import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useRouter } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -83,15 +88,58 @@ function DashboardLayoutContent({
     return null;
   }
 
+  const useCompactMobileHeader = pathname.startsWith(ROUTES.DASHBOARD);
+
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top_right,hsl(var(--accent)/0.25)_0%,transparent_28%),linear-gradient(180deg,hsl(var(--secondary)/0.45)_0%,hsl(var(--background))_180px)]">
-      <DashboardHeader />
-      <div className="mx-auto w-full max-w-[1680px] px-3 pb-10 pt-20 lg:px-4">
-        <div className="flex flex-col gap-5 lg:flex-row">
-          <DashboardSidebar />
-          <main className="min-h-0 min-w-0 flex-1">{children}</main>
+    <div className="h-dvh bg-[radial-gradient(circle_at_top_right,hsl(var(--accent)/0.25)_0%,transparent_28%),linear-gradient(180deg,hsl(var(--secondary)/0.45)_0%,hsl(var(--background))_180px)]">
+      <div className="hidden md:block">
+        <DashboardHeader />
+      </div>
+      <div className="md:hidden">
+        {useCompactMobileHeader ? (
+          <div className="mx-auto w-full max-w-[1480px]">
+            <MobileScreenHeader
+              position="sticky"
+              right={
+                <Link
+                  href={ROUTES.HOME}
+                  className="inline-flex items-center text-primary"
+                  aria-label="صفحه اصلی"
+                >
+                  <Image
+                    src={config.branding.logoPath}
+                    alt="Logo"
+                    width={120}
+                    height={36}
+                    className="h-9 w-auto"
+                    priority
+                  />
+                </Link>
+              }
+            />
+          </div>
+        ) : (
+          <DashboardHeader />
+        )}
+      </div>
+      <div
+        className={`mx-auto w-full max-w-[1680px] md:px-3 pb-[88px] md:pb-4 lg:px-4 ${
+          useCompactMobileHeader
+            ? 'h-[calc(100dvh-3.5rem-70px)] pt-[10px]'
+            : /* هدر داشبورد = PublicHeader با دو ردیف دسکتاپ (~۱۳۲px)؛ با فاصله 70px از بالا */
+              ' pt-[70px]'
+        }`}
+      >
+        <div className="flex h-full min-h-0 flex-col gap-5 lg:flex-row">
+          <div className="hidden md:block">
+            <DashboardSidebar />
+          </div>
+          <main className="min-h-0 min-w-0 flex-1 overscroll-y-contain max-md:px-2">
+            {children}
+          </main>
         </div>
       </div>
+      <PublicMobileBottomNav />
     </div>
   );
 }

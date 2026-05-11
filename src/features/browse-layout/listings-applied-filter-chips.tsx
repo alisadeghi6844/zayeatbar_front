@@ -18,6 +18,9 @@ import { listingPriceUnitLabelFa } from '@/shared/constants/sale-ad';
 import { useMemo } from 'react';
 
 type Chip = AppliedFilterChip;
+type BuildChipsOptions = {
+  includeSort?: boolean;
+};
 
 function priceTypeLabel(v: NonNullable<CatalogQuery['priceType']>) {
   switch (v) {
@@ -32,7 +35,11 @@ function priceTypeLabel(v: NonNullable<CatalogQuery['priceType']>) {
   }
 }
 
-function buildChips(query: CatalogQuery): Chip[] {
+export function buildListingsAppliedFilterChips(
+  query: CatalogQuery,
+  options: BuildChipsOptions = {}
+): Chip[] {
+  const { includeSort = true } = options;
   const chips: Chip[] = [];
   const q = query;
 
@@ -143,7 +150,7 @@ function buildChips(query: CatalogQuery): Chip[] {
     });
   }
 
-  if (q.sort != null && q.sort !== 'NEWEST') {
+  if (includeSort && q.sort != null && q.sort !== 'NEWEST') {
     chips.push({
       id: 'sort',
       label: catalogListingSortLabelFa(q.sort),
@@ -166,6 +173,6 @@ function buildChips(query: CatalogQuery): Chip[] {
 
 /** بج‌های فیلتر اعمال‌شده در URL (به‌جز عنوان جستجو). */
 export function ListingsAppliedFilterChips({ query }: { query: CatalogQuery }) {
-  const chips = useMemo(() => buildChips(query), [query]);
+  const chips = useMemo(() => buildListingsAppliedFilterChips(query), [query]);
   return <AppliedFilterChips chips={chips} />;
 }

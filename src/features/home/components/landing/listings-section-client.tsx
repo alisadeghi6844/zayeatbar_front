@@ -10,10 +10,11 @@ import {
 } from '@/features/browse-layout/lib/listing-catalog-mappers';
 import type { Listing } from '@/types';
 import { cn } from '@/utils';
+import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 type HomeListingTab = 'SELL' | 'BUY';
 
@@ -32,9 +33,9 @@ function ListingCardItem({ listing }: { listing: Listing }) {
   return (
     <Link
       href={ROUTES.LISTING_PUBLIC_DETAIL(listing.id)}
-      className="w-[258px] shrink-0 bg-card border-2 border-border rounded-lg overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow"
+      className="flex h-[292px] w-[200px] shrink-0 flex-col overflow-hidden rounded-lg border border-border/60 bg-card shadow-sm transition-shadow hover:shadow-md sm:h-[306px] sm:w-[232px] md:h-[324px] md:w-[258px] touch-pan-y"
     >
-      <div className="relative h-[124px] bg-secondary">
+      <div className="relative h-[114px] bg-secondary md:h-[124px]">
         <Image
           src={imageSrc}
           alt={listing.title}
@@ -44,10 +45,11 @@ function ListingCardItem({ listing }: { listing: Listing }) {
           sizes="258px"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-black/40" />
-        <div className="absolute top-3 right-3 left-3 flex justify-between items-start gap-3">
+        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 md:right-3 md:left-3 md:top-3 md:gap-3">
           <div
             className={cn(
               'inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-[11px] font-bold bg-white/92 whitespace-nowrap',
+              'text-[10px] md:text-[11px]',
               listing.type === 'SELL' ? 'text-primary' : 'text-emerald-600'
             )}
           >
@@ -57,31 +59,39 @@ function ListingCardItem({ listing }: { listing: Listing }) {
         </div>
       </div>
 
-      <div className="p-3 flex flex-col gap-2 flex-1">
-        <div className="text-[14px] font-bold text-foreground leading-6 min-h-[25px] line-clamp-2">
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 md:gap-2 md:p-3">
+        <div className="min-h-[24px] line-clamp-2 text-[13px] leading-5 font-bold text-foreground md:min-h-[25px] md:text-[14px] md:leading-6">
           {listing.title}
         </div>
 
         {subtitle ? (
-          <div className="bg-background rounded-md px-2.5 py-2">
-            <div className="text-sm font-semibold text-foreground truncate">{subtitle}</div>
+          <div className="rounded-md bg-background px-2 py-1.5 md:px-2.5 md:py-2">
+            <div className="truncate text-[12px] font-semibold text-foreground md:text-sm">
+              {subtitle}
+            </div>
           </div>
         ) : null}
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 shrink-0 opacity-80" />
-          <span className="truncate leading-5">{location}</span>
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground md:gap-1.5 md:text-xs">
+          <MapPin className="h-3 w-3 shrink-0 opacity-80 md:h-3.5 md:w-3.5" />
+          <span className="truncate leading-4 md:leading-5">{location}</span>
         </div>
 
-        <div className="mt-auto pt-2 border-t border-muted/80 flex justify-between items-end gap-2">
+        <div className="mt-auto flex items-end justify-between gap-1.5 border-t border-muted/80 pt-1.5 md:gap-2 md:pt-2">
           <div>
-            <div className="text-[11px] text-muted-foreground mb-1 whitespace-nowrap">قیمت</div>
-            <div className="text-[14px] font-extrabold text-foreground truncate">{main}</div>
+            <div className="mb-0.5 whitespace-nowrap text-[10px] text-muted-foreground md:mb-1 md:text-[11px]">
+              قیمت
+            </div>
+            <div className="truncate text-[13px] font-extrabold text-foreground md:text-[14px]">
+              {main}
+            </div>
             {unitSuffix ? (
-              <div className="text-[11px] text-muted-foreground mt-0.5 truncate">{unitSuffix}</div>
+              <div className="mt-0.5 truncate text-[10px] text-muted-foreground md:text-[11px]">
+                {unitSuffix}
+              </div>
             ) : null}
           </div>
-          <span className="text-[11px] font-semibold text-muted-foreground whitespace-nowrap shrink-0">
+          <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-muted-foreground md:text-[11px]">
             {relativeTime ?? '-'}
           </span>
         </div>
@@ -90,27 +100,41 @@ function ListingCardItem({ listing }: { listing: Listing }) {
   );
 }
 
-function ViewAllListingsCard({ type }: { type: HomeListingTab }) {
-  const href = `${ROUTES.LISTINGS}?type=${encodeURIComponent(type)}`;
-  const title = type === 'SELL' ? 'مشاهده همه آگهی‌های فروش' : 'مشاهده همه درخواست‌های خرید';
-  const subtitle = type === 'SELL' ? 'لیست کامل آگهی‌های فروش' : 'لیست کامل درخواست‌های خرید';
+function ViewAllListingsCard({ type }: { type?: HomeListingTab }) {
+  const href = type ? `${ROUTES.LISTINGS}?type=${encodeURIComponent(type)}` : ROUTES.LISTINGS;
+  const title =
+    type === 'SELL'
+      ? 'مشاهده همه آگهی‌های فروش'
+      : type === 'BUY'
+        ? 'مشاهده همه درخواست‌های خرید'
+        : 'مشاهده همه آگهی‌ها';
+  const subtitle =
+    type === 'SELL'
+      ? 'لیست کامل آگهی‌های فروش'
+      : type === 'BUY'
+        ? 'لیست کامل درخواست‌های خرید'
+        : 'لیست کامل آگهی‌های خرید و فروش';
 
   return (
     <Link
       href={href}
-      className="w-[258px] shrink-0 overflow-hidden rounded-lg border border-dashed border-border bg-gradient-to-b from-primary/10 via-card to-card p-4 shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-[292px] w-full shrink-0 flex-col overflow-hidden rounded-lg border border-dashed border-border bg-gradient-to-b from-primary/10 via-card to-card p-3 shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-[306px] md:h-[324px] md:p-4"
     >
-      <div className="flex h-full min-h-[220px] flex-col justify-between">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
+      <div className="flex h-full flex-1 flex-col justify-between">
+        <div className="space-y-1.5 md:space-y-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary md:gap-2 md:px-3 md:text-xs">
             مشاهده همه
           </div>
-          <div className="text-[15px] font-extrabold leading-6 text-foreground">{title}</div>
-          <div className="text-[13px] leading-6 text-muted-foreground">{subtitle}</div>
+          <div className="text-[13px] font-extrabold leading-5 text-foreground md:text-[15px] md:leading-6">
+            {title}
+          </div>
+          <div className="text-[12px] leading-5 text-muted-foreground md:text-[13px] md:leading-6">
+            {subtitle}
+          </div>
         </div>
-        <div className="mt-4 inline-flex items-center justify-between rounded-lg border border-border/70 bg-background/60 px-3 py-2 text-sm font-bold text-foreground">
+        <div className="mt-3 inline-flex items-center justify-between rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5 text-[12px] font-bold text-foreground md:mt-4 md:px-3 md:py-2 md:text-sm">
           <span>ورود به صفحه آگهی‌ها</span>
-          <ArrowLeft className="h-4 w-4 text-primary" aria-hidden />
+          <ArrowLeft className="h-3.5 w-3.5 text-primary md:h-4 md:w-4" aria-hidden />
         </div>
       </div>
     </Link>
@@ -125,123 +149,76 @@ export function ListingsSectionClient({
   buyListings: Listing[];
 }) {
   const [activeTab, setActiveTab] = useState<HomeListingTab>('SELL');
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const dragStateRef = useRef<{
-    isDown: boolean;
-    startX: number;
-    startScrollLeft: number;
-    moved: boolean;
-    pointerId: number | null;
-    captured: boolean;
-  }>({
-    isDown: false,
-    startX: 0,
-    startScrollLeft: 0,
-    moved: false,
-    pointerId: null,
-    captured: false,
-  });
+  const [isMobile, setIsMobile] = useState(false);
 
-  const activeListings = useMemo(
-    () => (activeTab === 'SELL' ? sellListings : buyListings),
-    [activeTab, buyListings, sellListings]
+  const mergedMobileListings = useMemo(
+    () =>
+      [...sellListings, ...buyListings].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      ),
+    [buyListings, sellListings]
   );
-  const listingsCatalogHref = `${ROUTES.LISTINGS}?type=${encodeURIComponent(activeTab)}`;
+  const activeListings = useMemo(() => {
+    if (isMobile) return mergedMobileListings;
+    return activeTab === 'SELL' ? sellListings : buyListings;
+  }, [activeTab, buyListings, isMobile, mergedMobileListings, sellListings]);
+  const listingsCatalogHref = isMobile
+    ? ROUTES.LISTINGS
+    : `${ROUTES.LISTINGS}?type=${encodeURIComponent(activeTab)}`;
 
-  const scroll = (dir: 'prev' | 'next') => {
-    if (!scrollRef.current) return;
-    scrollRef.current.scrollBy({ left: dir === 'prev' ? 310 : -310, behavior: 'smooth' });
-  };
+  const safeListings = useMemo(() => activeListings ?? [], [activeListings]);
 
-  const onPointerDown: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    // Drag avec clic gauche (desktop) + touch (mobile).
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const slideCount = safeListings.length > 0 ? safeListings.length + 1 : 1;
+  const listingsReinitKey = useMemo(() => safeListings.map((l) => l.id).join(','), [safeListings]);
 
-    dragStateRef.current.isDown = true;
-    dragStateRef.current.pointerId = e.pointerId;
-    dragStateRef.current.startX = e.clientX;
-    dragStateRef.current.startScrollLeft = el.scrollLeft;
-    dragStateRef.current.moved = false;
-    dragStateRef.current.captured = false;
-  };
+  const emblaOptions = useMemo(() => {
+    void listingsReinitKey;
+    return {
+      axis: 'x' as const,
+      direction: 'rtl' as const,
+      loop: false,
+      align: 'start' as const,
+      containScroll: slideCount > 1 ? ('trimSnaps' as const) : undefined,
+      dragFree: true,
+      skipSnaps: true,
+      slidesToScroll: 1,
+    };
+  }, [slideCount, listingsReinitKey]);
 
-  const onPointerMove: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    const state = dragStateRef.current;
-    if (!el || !state.isDown) return;
-    if (state.pointerId !== e.pointerId) return;
+  const [emblaRef, emblaApi] = useEmblaCarousel(emblaOptions, []);
 
-    const dx = e.clientX - state.startX;
-    const threshold = 8;
-    if (!state.moved) {
-      if (Math.abs(dx) < threshold) return;
-      state.moved = true;
-    }
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit(emblaOptions);
+    emblaApi.scrollTo(0, true);
+  }, [emblaApi, emblaOptions]);
 
-    if (!state.captured) {
-      state.captured = true;
-      el.setPointerCapture(e.pointerId);
-    }
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
 
-    el.scrollLeft = state.startScrollLeft - dx;
-
-    // Empêche la sélection de texte / drag d'éléments pendant le déplacement.
-    if (state.moved) e.preventDefault();
-  };
-
-  const endDrag: React.PointerEventHandler<HTMLDivElement> = (e) => {
-    const el = scrollRef.current;
-    const state = dragStateRef.current;
-    if (!el || !state.isDown) return;
-    if (state.pointerId !== e.pointerId) return;
-
-    state.isDown = false;
-    state.pointerId = null;
-    state.captured = false;
-
-    try {
-      el.releasePointerCapture(e.pointerId);
-    } catch {
-      // ignore
-    }
-  };
-
-  const onClickCapture: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    // On bloque uniquement si on a dragué (utile pour touch/trackpad).
-    if (!dragStateRef.current.moved) return;
-    e.preventDefault();
-    e.stopPropagation();
-    dragStateRef.current.moved = false;
-  };
-
-  const onContextMenu: React.MouseEventHandler<HTMLDivElement> = (e) => {
-    // Empêche l'ouverture du menu contextuel pendant un drag.
-    if (!dragStateRef.current.isDown && !dragStateRef.current.moved) return;
-    e.preventDefault();
-  };
-
-  const onDragStart: React.DragEventHandler<HTMLDivElement> = (e) => {
-    // Empêche le "ghost drag" des images/liens dans le slider.
-    e.preventDefault();
-  };
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 639px)');
+    const onMediaChange = (event: MediaQueryListEvent) => setIsMobile(event.matches);
+    setIsMobile(media.matches);
+    media.addEventListener('change', onMediaChange);
+    return () => media.removeEventListener('change', onMediaChange);
+  }, []);
 
   return (
-    <section className="py-12 bg-card">
-      <div className="w-full max-w-[1280px] mx-auto px-6">
-        <h2 className="text-[22px] font-bold text-foreground text-right mb-5">
+    <section className="bg-card py-10 md:py-12 md:max-[998px]:py-10">
+      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 md:max-[998px]:px-5">
+        <h2 className="mb-5 hidden text-right text-[22px] font-bold text-foreground sm:block md:max-[998px]:mb-4 md:max-[998px]:text-[20px]">
           آگهی‌های خرید و فروش
         </h2>
-        <div className="flex items-end justify-between gap-6 pb-3.5 border-b border-border mb-6">
-          <div className="flex gap-6 overflow-hidden">
+        <div className="mb-6 flex items-center justify-between gap-4 border-b border-border pb-3 md:gap-6 md:pb-3.5 md:max-[998px]:mb-5 md:max-[998px]:pb-2.5">
+          <div className="hidden gap-4 overflow-x-auto sm:flex md:gap-6 md:max-[998px]:gap-4">
             {TAB_ITEMS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => setActiveTab(id)}
                 className={cn(
-                  'text-[15px] font-semibold pb-3.5 -mb-[15px] border-b-2 whitespace-nowrap transition-colors cursor-pointer',
+                  ' text-sm sm:text-[14px] font-semibold pb-2 border-b-2 border-transparent whitespace-nowrap transition-colors cursor-pointer md:text-[15px] md:pb-3.5 md:max-[998px]:text-[14px] md:max-[998px]:pb-3',
                   activeTab === id
                     ? 'text-primary border-primary'
                     : 'text-muted-foreground border-transparent'
@@ -251,10 +228,13 @@ export function ListingsSectionClient({
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
+            <span className="text-right text-md md:text-lg font-bold text-foreground sm:hidden">
+              آگهی‌های خرید و فروش
+            </span>
             <Link
               href={listingsCatalogHref}
-              className="text-sm font-medium text-primary whitespace-nowrap"
+              className="text-xs sm:text-sm font-medium text-primary whitespace-nowrap"
             >
               مشاهده همه
             </Link>
@@ -264,46 +244,49 @@ export function ListingsSectionClient({
         <div className="relative">
           <button
             type="button"
-            onClick={() => scroll('prev')}
+            onClick={scrollPrev}
             aria-label="اسلاید قبلی"
-            className="absolute cursor-pointer right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-background/95 border border-border text-foreground flex items-center justify-center shadow-sm"
+            className="absolute right-0 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm lg:flex"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
           <button
             type="button"
-            onClick={() => scroll('next')}
+            onClick={scrollNext}
             aria-label="اسلاید بعدی"
-            className="absolute cursor-pointer left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-background/95 border border-border text-foreground flex items-center justify-center shadow-sm"
+            className="absolute left-0 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-border bg-background/95 text-foreground shadow-sm lg:flex"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
-          <div
-            ref={scrollRef}
-            className="flex gap-4 overflow-x-auto px-11 pb-2 scrollbar-none select-none cursor-grab active:cursor-grabbing"
-            style={{ scrollbarWidth: 'none', touchAction: 'pan-y' }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onPointerLeave={endDrag}
-            onClickCapture={onClickCapture}
-            onContextMenu={onContextMenu}
-            onDragStart={onDragStart}
-          >
-            {activeListings.length > 0 ? (
-              <>
-                {activeListings.map((listing) => (
-                  <ListingCardItem key={listing.id} listing={listing} />
-                ))}
-                <ViewAllListingsCard type={activeTab} />
-              </>
-            ) : (
-              <div className="w-full rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-                آگهی‌ای برای نمایش در این بخش وجود ندارد.
+          <div className="lg:px-11">
+            <div
+              ref={emblaRef}
+              className="overflow-hidden pb-2 [-webkit-tap-highlight-color:transparent] touch-pan-y"
+              dir="rtl"
+            >
+              <div className="flex gap-2.5 sm:gap-3 md:gap-3 lg:gap-4">
+                {activeListings.length > 0 ? (
+                  <>
+                    {activeListings.map((listing) => (
+                      <div
+                        key={listing.id}
+                        className="min-w-0 flex-[0_0_200px] sm:flex-[0_0_232px] md:flex-[0_0_258px]"
+                      >
+                        <ListingCardItem listing={listing} />
+                      </div>
+                    ))}
+                    <div className="min-w-0 flex-[0_0_200px] sm:flex-[0_0_232px] md:flex-[0_0_258px]">
+                      <ViewAllListingsCard type={isMobile ? undefined : activeTab} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="min-w-0 w-full flex-[0_0_100%] rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                    آگهی‌ای برای نمایش در این بخش وجود ندارد.
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>

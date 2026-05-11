@@ -18,7 +18,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 type Props = { query: BlogCatalogQuery };
 
-function toClientCategoryTree(items: PublicBlogCategory[]): ClientCategory[] {
+export function toClientBlogCategoryTree(items: PublicBlogCategory[]): ClientCategory[] {
   const map = new Map<string, ClientCategory>();
   for (const item of items) {
     map.set(item.id, {
@@ -72,7 +72,7 @@ export function BlogCatalogFilters({ query }: Props) {
   }, []);
 
   const href = (patch: Partial<BlogCatalogQuery>) => blogCatalogFilterHref(query, patch);
-  const categoryTree = useMemo(() => toClientCategoryTree(categories), [categories]);
+  const categoryTree = useMemo(() => toClientBlogCategoryTree(categories), [categories]);
 
   return (
     <BrowseCatalogFiltersAside clearHref="/blog" sidebarFooter={<ListingsCatalogSidebarFooter />}>

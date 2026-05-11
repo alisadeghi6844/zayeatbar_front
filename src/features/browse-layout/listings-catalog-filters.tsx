@@ -16,6 +16,7 @@ import { ListingsCatalogSidebarFooter } from '@/features/browse-layout/listings-
 import { PriceInput } from '@/shared/components/common/price-input';
 import { ProvinceCitySelect } from '@/shared/components/common/province-city-select';
 import { useClientCategories } from '@/shared/hooks/queries/use-listings';
+import { Modal, ModalContent, ModalHeader, ModalTitle } from '@/shared/ui/modal';
 import { Button } from '@/ui/button';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -80,6 +81,7 @@ export function ListingsCatalogFilterSections({ query }: ListingsCatalogFilterSe
   );
 
   const { data: categories = [], isLoading, isError, refetch } = useClientCategories();
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [provinceId, setProvinceId] = useState(query.province ?? '');
   const [cityId, setCityId] = useState(query.city ?? '');
 
@@ -127,18 +129,55 @@ export function ListingsCatalogFilterSections({ query }: ListingsCatalogFilterSe
           </div>
         ) : null}
         {!isLoading && !isError ? (
-          <div className={categoryFilterTreeClass}>
-            <BrowseFilterCategoryTree
-              compact
-              categories={categories}
-              selectedCategoryId={query.categoryId}
-              onSelectCategory={(cat) => {
-                pushCatalog({ categoryId: cat.id, categoryName: cat.name });
-              }}
-              onClearCategory={() => {
-                pushCatalog({ categoryId: undefined });
-              }}
-            />
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full md:hidden"
+              onClick={() => setIsCategoryModalOpen(true)}
+            >
+              دسته‌بندی
+            </Button>
+            <div className={`hidden md:block ${categoryFilterTreeClass}`}>
+              <BrowseFilterCategoryTree
+                compact
+                categories={categories}
+                selectedCategoryId={query.categoryId}
+                onSelectCategory={(cat) => {
+                  pushCatalog({ categoryId: cat.id, categoryName: cat.name });
+                }}
+                onClearCategory={() => {
+                  pushCatalog({ categoryId: undefined });
+                }}
+              />
+            </div>
+            <Modal open={isCategoryModalOpen} onOpenChange={setIsCategoryModalOpen}>
+              <ModalContent
+                className="!right-auto !bottom-auto !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 max-h-[85vh] overflow-hidden p-0"
+                showCloseButton
+                aria-describedby={undefined}
+              >
+                <ModalHeader className="border-b border-border px-4 py-3">
+                  <ModalTitle className="text-base">دسته‌بندی</ModalTitle>
+                </ModalHeader>
+                <div className="max-h-[calc(85vh-64px)] overflow-y-auto p-4">
+                  <BrowseFilterCategoryTree
+                    compact
+                    categories={categories}
+                    selectedCategoryId={query.categoryId}
+                    onSelectCategory={(cat) => {
+                      pushCatalog({ categoryId: cat.id, categoryName: cat.name });
+                      setIsCategoryModalOpen(false);
+                    }}
+                    onClearCategory={() => {
+                      pushCatalog({ categoryId: undefined });
+                      setIsCategoryModalOpen(false);
+                    }}
+                  />
+                </div>
+              </ModalContent>
+            </Modal>
           </div>
         ) : null}
       </BrowseFilterSection>

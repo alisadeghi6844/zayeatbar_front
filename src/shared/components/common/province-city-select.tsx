@@ -1,8 +1,9 @@
 'use client';
 
+import { config } from '@/config';
 import { AppSelect, type SelectOption } from '@/shared/ui/select';
 import { cn } from '@/utils';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 type Province = {
   id: number | string;
@@ -30,6 +31,8 @@ interface ProvinceCitySelectProps {
   provinceError?: string;
   cityError?: string;
   required?: boolean;
+  /** ستون کمکی؛ مثلاً تیک «ذخیره در پروفایل» بیرون از چیپ‌ها */
+  completionAccessory?: ReactNode;
   /** برای چند نمونه در یک صفحه؛ id نهایی مثلاً `{prefix}-province` */
   idPrefix?: string;
   /** نمایش دکمهٔ پاک‌کردن (ضربدر) داخل سلکت — وقتی `required` نیست */
@@ -45,8 +48,7 @@ interface ProvinceCitySelectProps {
 const labelBase = 'text-[13px] font-bold text-foreground';
 const labelCompact = 'text-[12px] font-extrabold text-foreground';
 
-const LOCATION_API_BASE_URL =
-  process.env.NEXT_PUBLIC_LOCATION_API_URL || 'http://localhost:4000/api';
+const LOCATION_API_BASE_URL = config.api.baseUrl;
 let provincesCache: Province[] | null = null;
 let provincesRequest: Promise<Province[]> | null = null;
 
@@ -68,6 +70,7 @@ export function ProvinceCitySelect({
   provinceError,
   cityError,
   required = true,
+  completionAccessory,
   idPrefix,
   variant = 'default',
   className,
@@ -169,24 +172,16 @@ export function ProvinceCitySelect({
   }, [selectedProvince]);
 
   const isCompact = variant === 'compact';
-  const [selectMenuPortal, setSelectMenuPortal] = useState<HTMLElement | null>(null);
-
-  /** همیشه portal روی body تا منو روی فرم/کارت‌های با overflow مخفی باز شود (مثلاً ثبت آگهی). */
-  useEffect(() => {
-    setSelectMenuPortal(document.body);
-  }, []);
+  const [selectMenuPortal] = useState<HTMLElement | null>(() =>
+    typeof document !== 'undefined' ? document.body : null
+  );
 
   const provinceSelectId = idPrefix ? `${idPrefix}-province` : 'province-select';
   const citySelectId = idPrefix ? `${idPrefix}-city` : 'city-select';
   const labelClass = isCompact ? labelCompact : labelBase;
 
-  return (
-    <div
-      className={cn(
-        isCompact ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-5 max-sm:grid-cols-1',
-        className
-      )}
-    >
+  const gridInner = (
+    <>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={provinceSelectId} className={labelClass}>
           استان {required && <span className="text-destructive me-1">*</span>}
@@ -240,6 +235,42 @@ export function ProvinceCitySelect({
           />
         </div>
       </div>
+    </>
+  );
+
+  if (completionAccessory) {
+    return (
+      <div
+        dir="rtl"
+        className={cn(
+          'flex flex-col gap-4 md:flex-row md:items-center md:gap-6',
+          isCompact ? 'gap-3' : undefined,
+          className
+        )}
+      >
+        <div
+          className={cn(
+            'min-w-0 flex-1',
+            isCompact ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-5 max-sm:grid-cols-1'
+          )}
+        >
+          {gridInner}
+        </div>
+        <div className="flex shrink-0 justify-start md:items-center md:self-center">
+          {completionAccessory}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        isCompact ? 'flex flex-col gap-2' : 'grid grid-cols-2 gap-5 max-sm:grid-cols-1',
+        className
+      )}
+    >
+      {gridInner}
     </div>
   );
 }

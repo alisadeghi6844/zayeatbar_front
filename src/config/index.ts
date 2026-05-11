@@ -1,3 +1,15 @@
+/** مسیر عمومی؛ خالی نامعتبر. اگر با `/` شروع نشود اضافه می‌شود. */
+function publicAssetPath(raw: string | undefined): string | undefined {
+  const s = raw?.trim();
+  if (!s) return undefined;
+  if (s.startsWith('http://') || s.startsWith('https://')) return s;
+  return s.startsWith('/') ? s : `/${s}`;
+}
+
+/** پیش‌فرض‌های لوگو زیر `public/images/` — با env جایگزین کنید */
+const DEFAULT_BRAND_LOGO_PATH = '/images/logo.png';
+const DEFAULT_BRAND_FAVICON_PATH = '/images/logo2.png';
+
 export const config = {
   api: {
     baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api',
@@ -22,6 +34,16 @@ export const config = {
         'Online marketplace for buying and selling scrap materials and recyclables',
     },
     version: '1.0.0',
+  },
+  /**
+   * برندینگ — فقط از اینجا (یا env) عوض کنید.
+   * Env: `NEXT_PUBLIC_BRAND_LOGO_PATH`, `NEXT_PUBLIC_BRAND_FAVICON_PATH`
+   * (مسیر نسبت به `public/` یا URL کامل)
+   */
+  branding: {
+    logoPath: publicAssetPath(process.env.NEXT_PUBLIC_BRAND_LOGO_PATH) ?? DEFAULT_BRAND_LOGO_PATH,
+    faviconPath:
+      publicAssetPath(process.env.NEXT_PUBLIC_BRAND_FAVICON_PATH) ?? DEFAULT_BRAND_FAVICON_PATH,
   },
   features: {
     enableDarkMode: true,

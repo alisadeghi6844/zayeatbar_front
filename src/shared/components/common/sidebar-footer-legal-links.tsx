@@ -2,6 +2,7 @@ import { config } from '@/config';
 import { ROUTES } from '@/constants';
 import { cn } from '@/utils';
 import Link from 'next/link';
+import { EnamadTrustBadge } from './enamad-trust-badge';
 
 export const sidebarFooterLegalLinkClass =
   'block min-w-0 rounded-md px-1 py-1.5 text-center text-[11px] font-medium leading-snug text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground sm:text-[12px]';
@@ -36,5 +37,16 @@ export function SidebarFooterCopyright({ className }: { className?: string }) {
     >
       © {config.app.name.fa}
     </p>
+  );
+}
+
+export function SidebarFooterEnamad({ className }: { className?: string }) {
+  return (
+    <div className={cn('mt-1.5 flex justify-center', className)}>
+      <EnamadTrustBadge
+        className="rounded-lg bg-background/80 p-1 sm:p-1.5"
+        imageClassName="h-[54px] sm:h-[60px]"
+      />
+    </div>
   );
 }

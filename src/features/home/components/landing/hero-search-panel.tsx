@@ -4,13 +4,13 @@ import { SearchBox } from '@/shared/components';
 
 export function HeroSearchPanel() {
   return (
-    <div className="bg-card border border-border rounded-lg p-3 shadow-sm mb-3.5">
+    <div className="mb-2.5 max-sm:mb-2 min-[998px]:mb-3.5">
       <SearchBox
         placeholder="چی می‌خوای بخری یا بفروشی؟"
-        containerClassName="bg-background border border-border rounded-lg p-2 h-auto"
+        containerClassName="h-auto rounded-lg border border-border bg-background p-1.5 max-sm:rounded-md max-sm:p-1"
         showActionButton={true}
         actionButtonText="جستجو"
-        iconSize={22}
+        iconSize={20}
       />
     </div>
   );

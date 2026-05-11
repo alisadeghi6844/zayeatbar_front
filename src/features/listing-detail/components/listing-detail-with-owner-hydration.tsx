@@ -1,11 +1,10 @@
 'use client';
 
-import { AuthForm } from '@/features/auth/components/auth-form';
+import { LoginModal } from '@/features/auth/components/login-modal';
 import { ListingDetailView } from '@/features/listing-detail/components/listing-detail-view';
 import { ListingService } from '@/services/listing-service';
 import { useAuthStore } from '@/store';
 import type { Listing } from '@/types';
-import { Modal, ModalContent } from '@/ui/modal';
 import { useEffect, useState } from 'react';
 
 type ListingDetailWithOwnerHydrationProps = {
@@ -25,6 +24,25 @@ export function ListingDetailWithOwnerHydration({
   const verificationLevel = useAuthStore((s) => s.user?.verificationLevel);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    // eslint-disable-next-line no-console
+    console.log('[ListingDetail] initialListing', {
+      id: initialListing.id,
+      title: initialListing.title,
+      type: initialListing.type,
+      priceType: initialListing.priceType,
+      createdAt: initialListing.createdAt,
+      category: initialListing.category?.name,
+      location: {
+        province: initialListing.provinceName ?? initialListing.province,
+        city: initialListing.cityName ?? initialListing.city,
+      },
+      hasOwner: Boolean(initialListing.owner),
+      mediaCount: (initialListing.media ?? []).length,
+    });
+  }, [initialListing]);
+
+  useEffect(() => {
     if (!isAuthenticated) return;
     let cancelled = false;
     (async () => {
@@ -32,6 +50,26 @@ export function ListingDetailWithOwnerHydration({
         const fresh = await ListingService.getListingById(initialListing.id);
         if (!cancelled) {
           setListing(fresh);
+          if (process.env.NODE_ENV !== 'production') {
+            // eslint-disable-next-line no-console
+            console.log('[ListingDetail] freshListing (authed)', {
+              id: fresh.id,
+              hasOwner: Boolean(fresh.owner),
+              owner: fresh.owner
+                ? {
+                    id: fresh.owner.id,
+                    firstName: fresh.owner.firstName,
+                    lastName: fresh.owner.lastName,
+                    companyName: fresh.owner.companyName,
+                    phone: fresh.owner.phone,
+                    email: fresh.owner.email,
+                    province: fresh.owner.province,
+                    city: fresh.owner.city,
+                    isVerified: fresh.owner.isVerified,
+                  }
+                : null,
+            });
+          }
         }
       } catch {
         /* نگه داشتن initialListing */
@@ -50,16 +88,7 @@ export function ListingDetailWithOwnerHydration({
         verificationLevel={verificationLevel}
         onLoginClick={!isAuthenticated ? () => setLoginModalOpen(true) : undefined}
       />
-      <Modal open={loginModalOpen} onOpenChange={setLoginModalOpen}>
-        <ModalContent className="p-0 overflow-hidden max-w-[560px]" showCloseButton>
-          <div className="border-b border-border px-6 py-4">
-            <h3 className="text-base font-bold text-foreground">ورود به حساب کاربری</h3>
-          </div>
-          <div className="p-4 sm:p-5">
-            <AuthForm mode="modal" onAuthenticated={() => setLoginModalOpen(false)} />
-          </div>
-        </ModalContent>
-      </Modal>
+      <LoginModal open={loginModalOpen} onOpenChange={setLoginModalOpen} />
     </>
   );
 }

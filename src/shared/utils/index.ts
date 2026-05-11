@@ -67,6 +67,12 @@ export function isValidNationalCode(value: string): boolean {
   return check === 11 - remainder;
 }
 
+export function normalizeLocalizedDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 1728))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 1584));
+}
+
 export function capitalizeFirst(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }

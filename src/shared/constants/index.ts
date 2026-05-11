@@ -5,6 +5,9 @@ export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost
 export const ROUTES = {
   HOME: '/',
   LISTINGS: '/listings',
+  BUYERS: '/buyers',
+  SELLERS: '/sellers',
+  MARKET_USER_PROFILE: (id: string) => `/users/${encodeURIComponent(id)}`,
   BLOG: '/blog',
   TERMS: '/terms',
   ABOUT: '/about',
@@ -19,6 +22,7 @@ export const ROUTES = {
   ONBOARDING: '/auth/onboarding',
   DASHBOARD: '/dashboard',
   DASHBOARD_ACCOUNT: '/dashboard/account',
+  DASHBOARD_ACCOUNT_INFO: '/dashboard/account/info',
   DASHBOARD_MY_LISTINGS: '/dashboard',
   DASHBOARD_LISTINGS: '/dashboard/listings',
   DASHBOARD_PENDING_LISTINGS: '/dashboard/listings/pending',
@@ -33,6 +37,8 @@ export const ROUTES = {
   POST_AD_BUY: '/post-ad/buy',
   POST_AD_BUY_DETAILS: '/post-ad/buy/details',
   POST_AD_BUY_FINALIZE: '/post-ad/buy/finalize',
+  SPECIAL_BANNERS_NEW: '/special-banners/new',
+  DASHBOARD_SPECIAL_BANNERS: '/dashboard/special-banners',
 } as const;
 
 // Storage Keys
@@ -69,6 +75,8 @@ export const QUERY_KEYS = {
   LISTING_CATEGORIES: 'listing-categories',
   LISTING_CATEGORY_ATTRIBUTES: 'listing-category-attributes',
   MY_LISTINGS: 'my-listings',
+  MY_SPECIAL_BANNERS: 'my-special-banners',
+  ACTIVE_SPECIAL_BANNERS: 'active-special-banners',
   PRICE_TABLE: 'price-table',
   PRICES: 'prices',
   PRICE_HISTORY: 'price-history',

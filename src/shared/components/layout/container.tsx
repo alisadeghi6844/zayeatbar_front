@@ -20,7 +20,14 @@ export const Container: React.FC<ContainerProps> = ({
   ...props
 }) => {
   return (
-    <div className={cn('mx-auto px-4 sm:px-6 lg:px-8', sizeClasses[size], className)} {...props}>
+    <div
+      className={cn(
+        'mx-auto px-4 sm:px-6 md:max-[998px]:px-4 lg:px-8',
+        sizeClasses[size],
+        className
+      )}
+      {...props}
+    >
       {children}
     </div>
   );

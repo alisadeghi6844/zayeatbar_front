@@ -239,7 +239,7 @@ export function CategoryTree({
         </div>
       </div>
 
-      <div className="p-2.5 md:p-3">
+      <div className="category-filter-scroll max-h-[320px] overflow-y-auto p-2.5 md:max-h-[380px] md:p-3">
         <div className="space-y-px">
           {filteredCategories.length === 0 ? (
             <div className="rounded-md border border-dashed border-primary/35 p-4 text-sm text-muted-foreground">

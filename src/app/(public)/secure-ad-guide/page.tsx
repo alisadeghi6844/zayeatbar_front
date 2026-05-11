@@ -123,7 +123,7 @@ const WARNING_SIGNS = [
 
 export default function SecureAdGuidePage() {
   return (
-    <div dir="rtl" className="bg-background px-4 py-10 sm:px-6">
+    <div dir="rtl" className="bg-background px-4 py-8 sm:px-6 md:py-10">
       <div className="mx-auto w-full max-w-[1280px]">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
@@ -144,7 +144,7 @@ export default function SecureAdGuidePage() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[308px_minmax(0,1fr)]">
-          <aside className="sticky top-24 flex flex-col gap-4">
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
             <Card className="border-border p-5 shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               <div className="mb-4 flex items-center gap-2.5 text-base font-bold text-foreground">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -199,18 +199,18 @@ export default function SecureAdGuidePage() {
           <div className="min-w-0">
             <Card className="mb-5 border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               <div
-                className="rounded-b-ee rounded-t-lg bg-card p-7"
+                className="rounded-b-ee rounded-t-lg bg-card p-5 md:p-7"
                 style={{
                   background:
                     'linear-gradient(180deg, color-mix(in srgb, var(--card) 90%, var(--primary) 10%) 0%, var(--card) 100%)',
                 }}
               >
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
-                  <h1 className="text-[36px] font-extrabold leading-[1.4] text-foreground">
+                  <h1 className="text-[28px] font-extrabold leading-[1.35] text-foreground sm:text-[32px] md:text-[36px]">
                     راهنمای آگهی امن
                   </h1>
                 </div>
-                <p className="text-[15px] leading-8 text-muted-foreground">
+                <p className="text-[14px] leading-7 text-muted-foreground sm:text-[15px] sm:leading-8">
                   در «بازار ضایعات»، امنیت معاملات برای ما اهمیت بالایی دارد. این راهنما به شما کمک
                   می‌کند تا با شناخت نشانه‌های آگهی‌های مشکوک و رعایت نکات ایمنی، معاملات امن‌تری انجام
                   دهید.
@@ -219,7 +219,7 @@ export default function SecureAdGuidePage() {
             </Card>
 
             <Card className="mb-6 border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
-              <div className="border-b border-border px-7 py-5">
+              <div className="border-b border-border px-5 py-5 md:px-7">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-500">
                     <AlertTriangle className="h-5 w-5" />
@@ -230,7 +230,7 @@ export default function SecureAdGuidePage() {
                   </div>
                 </div>
               </div>
-              <div className="px-7 py-5">
+              <div className="px-5 py-5 md:px-7">
                 <ul className="space-y-3">
                   {WARNING_SIGNS.map((sign) => (
                     <li
@@ -253,15 +253,17 @@ export default function SecureAdGuidePage() {
                   id={guide.id}
                   className="mb-6 border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]"
                 >
-                  <div className="border-b border-border px-7 py-5">
+                  <div className="border-b border-border px-5 py-5 md:px-7">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <Icon className="h-5 w-5" />
                       </div>
-                      <h2 className="text-xl font-extrabold text-foreground">{guide.title}</h2>
+                      <h2 className="text-[18px] font-extrabold text-foreground sm:text-xl">
+                        {guide.title}
+                      </h2>
                     </div>
                   </div>
-                  <div className="px-7 py-5">
+                  <div className="px-5 py-5 md:px-7">
                     <ul className="space-y-3">
                       {guide.items.map((item, itemIdx) => (
                         <li
@@ -291,15 +293,17 @@ export default function SecureAdGuidePage() {
             })}
 
             <Card className="border-border shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
-              <div className="border-b border-border px-7 py-5">
+              <div className="border-b border-border px-5 py-5 md:px-7">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-500">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <h2 className="text-xl font-extrabold text-foreground">نکات کلیدی امنیت</h2>
+                  <h2 className="text-[18px] font-extrabold text-foreground sm:text-xl">
+                    نکات کلیدی امنیت
+                  </h2>
                 </div>
               </div>
-              <div className="px-7 py-5">
+              <div className="px-5 py-5 md:px-7">
                 <ul className="space-y-3">
                   {SAFE_TIPS.map((tip) => (
                     <li

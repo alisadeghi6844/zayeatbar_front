@@ -112,11 +112,32 @@
     font-size: 15px;
   }
 
+  @media (min-width: 768px) and (max-width: 998px) {
+    html {
+      /* Compact typography scale for tablet range. */
+      font-size: 14px;
+    }
+  }
+
   body {
     background-color: #eee;
     color: hsl(var(--foreground));
     font-family: "Vazir", sans-serif !important;
     font-variant-numeric: normal;
+  }
+
+  /*
+   * Prevent iOS Safari auto-zoom on focused form fields
+   * without increasing field text size across all mobile states.
+   */
+  @supports (-webkit-touch-callout: none) {
+    @media (max-width: 767px) {
+      input:focus,
+      textarea:focus,
+      select:focus {
+        font-size: 16px;
+      }
+    }
   }
 }
 
@@ -140,7 +161,8 @@
   }
 
   .category-filter-scroll::-webkit-scrollbar {
-    width: 3px;
+    width: 2px;
+    height: 2px;
   }
 
   .category-filter-scroll::-webkit-scrollbar-track {

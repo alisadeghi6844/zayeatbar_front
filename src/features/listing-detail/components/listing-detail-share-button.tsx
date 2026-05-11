@@ -6,9 +6,14 @@ import { Share2 } from 'lucide-react';
 
 type ListingDetailShareButtonProps = {
   title: string;
+  /** پیام toast هنگام کپی لینک (مرورگرهای بدون Web Share API) */
+  copyToastTitle?: string;
 };
 
-export function ListingDetailShareButton({ title }: ListingDetailShareButtonProps) {
+export function ListingDetailShareButton({
+  title,
+  copyToastTitle = 'لینک آگهی کپی شد',
+}: ListingDetailShareButtonProps) {
   const { toast } = useToast();
 
   async function handleShare() {
@@ -25,7 +30,7 @@ export function ListingDetailShareButton({ title }: ListingDetailShareButtonProp
     }
     try {
       await navigator.clipboard.writeText(url);
-      toast({ title: 'لینک آگهی کپی شد' });
+      toast({ title: copyToastTitle });
     } catch {
       toast({ title: 'کپی لینک ممکن نشد', variant: 'destructive' });
     }

@@ -5,6 +5,7 @@ import { ROUTES } from '@/constants';
 import { useLogout, useMe } from '@/hooks';
 import {
   SidebarFooterCopyright,
+  SidebarFooterEnamad,
   SidebarFooterLegalLinks,
 } from '@/shared/components/common/sidebar-footer-legal-links';
 import type { ListingType, User } from '@/types';
@@ -63,9 +64,9 @@ export const DashboardSidebar = () => {
       <div
         className={cn(
           'flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border/90 bg-gradient-to-b from-card to-secondary/20 shadow-[0_18px_40px_rgba(15,23,42,0.08)]',
-          /* زیر هدر نرود: top = ارتفاع واقعی هدر (--public-header-height از PublicHeader) */
-          'lg:sticky lg:z-40 lg:top-[var(--public-header-height,76px)]',
-          'lg:max-h-[calc(100dvh-var(--public-header-height,76px)-5.5rem)]'
+          /* هدر دو ردیفه دسکتاپ: ۷۶px + h-14 (۳.۵rem) */
+          'lg:sticky lg:z-40 lg:top-[calc(76px+3.5rem+12px)]',
+          'lg:max-h-[calc(100dvh-26px-3.5rem-6.25rem)]'
         )}
       >
         <div className="shrink-0 border-b border-border/80 bg-card/90 px-3 py-2.5 sm:px-3.5 sm:py-3">
@@ -138,6 +139,7 @@ export const DashboardSidebar = () => {
               خروج
             </button>
             <SidebarFooterLegalLinks className="gap-x-0.5 gap-y-0 [&_a]:px-0.5 [&_a]:py-1 [&_a]:text-[10px] sm:[&_a]:text-[11px]" />
+            <SidebarFooterEnamad />
             <SidebarFooterCopyright className="mt-1.5 border-t border-border/50 pt-1.5 text-[9px] sm:text-[10px]" />
           </div>
         </nav>

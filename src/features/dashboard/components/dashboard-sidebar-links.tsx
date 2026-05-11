@@ -2,7 +2,7 @@
 
 import { ROUTES } from '@/constants';
 import type { ListingType } from '@/types';
-import { LayoutDashboard, LayoutList, ShoppingBag, UserRound } from 'lucide-react';
+import { ImagePlus, LayoutList, ShoppingBag, UserRound } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 type ListingsHrefCtx = {
@@ -27,20 +27,20 @@ export type DashboardSidebarSection = {
 };
 
 export const dashboardSidebarSections: DashboardSidebarSection[] = [
-  {
-    id: 'dashboard',
-    wrapperClassName: 'space-y-1.5',
-    items: [
-      {
-        id: 'dashboard',
-        label: 'داشبورد',
-        icon: LayoutDashboard,
-        iconClassName: 'size-4 shrink-0',
-        href: () => ROUTES.DASHBOARD,
-        isActive: (pathname) => pathname === ROUTES.DASHBOARD,
-      },
-    ],
-  },
+  // {
+  //   id: 'dashboard',
+  //   wrapperClassName: 'space-y-1.5',
+  //   items: [
+  //     {
+  //       id: 'dashboard',
+  //       label: 'داشبورد',
+  //       icon: LayoutDashboard,
+  //       iconClassName: 'size-4 shrink-0',
+  //       href: () => ROUTES.DASHBOARD,
+  //       isActive: (pathname) => pathname === ROUTES.DASHBOARD,
+  //     },
+  //   ],
+  // },
   {
     id: 'listings',
     title: 'آگهی‌ها',
@@ -63,6 +63,14 @@ export const dashboardSidebarSections: DashboardSidebarSection[] = [
         href: ({ listingsHref }) => listingsHref('BUY'),
         isActive: (pathname, { listingsHref }) => pathname === listingsHref('BUY'),
       },
+      {
+        id: 'special-banners',
+        label: 'بنرهای من',
+        icon: ImagePlus,
+        iconClassName: 'size-4 shrink-0',
+        href: () => ROUTES.DASHBOARD_SPECIAL_BANNERS,
+        isActive: (pathname) => pathname === ROUTES.DASHBOARD_SPECIAL_BANNERS,
+      },
     ],
   },
   {
@@ -76,7 +84,9 @@ export const dashboardSidebarSections: DashboardSidebarSection[] = [
         icon: UserRound,
         iconClassName: 'size-4 shrink-0',
         href: () => ROUTES.DASHBOARD_ACCOUNT,
-        isActive: (pathname) => pathname === ROUTES.DASHBOARD_ACCOUNT,
+        isActive: (pathname) =>
+          pathname === ROUTES.DASHBOARD_ACCOUNT ||
+          pathname.startsWith(`${ROUTES.DASHBOARD_ACCOUNT}/`),
       },
     ],
   },

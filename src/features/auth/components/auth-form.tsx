@@ -6,7 +6,8 @@ import { useMe, useSendOtp, useVerifyOtp } from '@/hooks/queries';
 import { Input } from '@/shared/ui/input';
 import { useAuthStore } from '@/store';
 import { cn } from '@/utils/cn';
-import { ArrowRight, Box, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -143,12 +144,37 @@ export const AuthForm = ({
     }
   };
 
-  const handleOtpChange = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
+  const fillOtpFromDigits = (digits: string, startIndex = 0) => {
+    const cleaned = digits.replace(/\D/g, '');
+    if (!cleaned) return;
     const next = [...otp];
-    next[index] = digit;
+    let writeIndex = startIndex;
+    for (const ch of cleaned) {
+      if (writeIndex >= OTP_LENGTH) break;
+      next[writeIndex] = ch;
+      writeIndex += 1;
+    }
     setOtp(next);
-    if (digit && index < OTP_LENGTH - 1) otpRefs.current[index + 1]?.focus();
+    const focusIndex = Math.min(writeIndex, OTP_LENGTH - 1);
+    otpRefs.current[focusIndex]?.focus();
+  };
+
+  const handleOtpChange = (index: number, value: string) => {
+    const digits = value.replace(/\D/g, '');
+    if (!digits) {
+      const next = [...otp];
+      next[index] = '';
+      setOtp(next);
+      return;
+    }
+    if (digits.length > 1) {
+      fillOtpFromDigits(digits, index);
+      return;
+    }
+    const next = [...otp];
+    next[index] = digits;
+    setOtp(next);
+    if (index < OTP_LENGTH - 1) otpRefs.current[index + 1]?.focus();
   };
 
   const handleOtpKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
@@ -161,12 +187,7 @@ export const AuthForm = ({
     const text = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
     if (!text) return;
     e.preventDefault();
-    const next = Array(OTP_LENGTH).fill('');
-    text.split('').forEach((char, i) => {
-      next[i] = char;
-    });
-    setOtp(next);
-    otpRefs.current[Math.min(text.length, OTP_LENGTH - 1)]?.focus();
+    fillOtpFromDigits(text, 0);
   };
 
   const handleOtpSubmit = async (e: React.FormEvent) => {
@@ -250,15 +271,15 @@ export const AuthForm = ({
       className={cn(
         isModalMode
           ? 'w-full bg-transparent'
-          : 'min-h-screen flex flex-col items-center justify-center p-10 bg-background max-sm:justify-end max-sm:p-0'
+          : 'flex min-h-[calc(100dvh-72px)] flex-col items-center justify-center bg-background p-6 max-sm:h-[calc(100dvh-64px-72px)] max-sm:min-h-0 max-sm:overflow-hidden max-sm:px-4 max-sm:py-2'
       )}
     >
       <div
         className={cn(
-          'bg-card w-full max-w-[460px] rounded-[24px] shadow-[0_12px_40px_rgba(0,0,0,0.04),0_2px_6px_rgba(0,0,0,0.02)] p-10 relative overflow-hidden',
+          'bg-card w-full max-w-[460px] rounded-[24px] p-10 relative overflow-hidden',
           isModalMode
             ? 'mx-auto rounded-xl shadow-none border border-border/70'
-            : 'max-sm:rounded-b-none max-sm:shadow-[0_-4px_24px_rgba(0,0,0,0.06)] max-sm:px-6 max-sm:pb-12'
+            : 'shadow-[0_12px_40px_rgba(0,0,0,0.04),0_2px_6px_rgba(0,0,0,0.02)] max-sm:max-w-[360px] max-sm:rounded-2xl max-sm:border-none max-sm:bg-transparent max-sm:p-4 max-sm:shadow-none'
         )}
       >
         {step === 'phone' ? (
@@ -266,12 +287,17 @@ export const AuthForm = ({
             <div className="text-center mb-8">
               <Link
                 href={ROUTES.HOME}
-                className="inline-flex items-center gap-3 text-[22px] font-extrabold text-primary mb-6 hover:opacity-80 transition-opacity"
+                className="mb-6 inline-flex items-center justify-center transition-opacity hover:opacity-80 max-sm:hidden"
+                aria-label="صفحه اصلی"
               >
-                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <Box className="w-6 h-6 text-primary" />
-                </div>
-                {config.app.name.fa}
+                <Image
+                  src={config.branding.logoPath}
+                  alt="Logo"
+                  width={132}
+                  height={40}
+                  className="h-10 w-auto"
+                  priority
+                />
               </Link>
               <h1 className="text-[22px] font-extrabold text-foreground m-0 mb-2.5">ورود</h1>
               <p className="text-sm text-muted-foreground m-0 leading-relaxed">
@@ -326,7 +352,7 @@ export const AuthForm = ({
             </p>
 
             {!isModalMode ? (
-              <div className="flex justify-center mt-4">
+              <div className="mt-4 flex justify-center max-sm:hidden">
                 <Link
                   href={ROUTES.HOME}
                   className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -351,12 +377,17 @@ export const AuthForm = ({
             <div className="text-center mb-8">
               <Link
                 href={ROUTES.HOME}
-                className="inline-flex items-center gap-3 text-[22px] font-extrabold text-primary mb-6 hover:opacity-80 transition-opacity"
+                className="mb-6 inline-flex items-center justify-center transition-opacity hover:opacity-80 max-sm:hidden"
+                aria-label="صفحه اصلی"
               >
-                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <ShieldCheck className="w-6 h-6 text-primary" />
-                </div>
-                {config.app.name.fa}
+                <Image
+                  src={config.branding.logoPath}
+                  alt="Logo"
+                  width={132}
+                  height={40}
+                  className="h-10 w-auto"
+                  priority
+                />
               </Link>
               <h1 className="text-[22px] font-extrabold text-foreground m-0 mb-2.5">کد تایید</h1>
               <p className="text-sm text-muted-foreground m-0 leading-relaxed">
@@ -379,12 +410,17 @@ export const AuthForm = ({
                     }}
                     type="text"
                     inputMode="numeric"
-                    maxLength={1}
+                    // iOS AutoFill often only fills first char if maxLength=1.
+                    // Let the first slot accept full OTP, then we split it in `handleOtpChange`.
+                    maxLength={index === 0 ? OTP_LENGTH : 1}
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
                     placeholder="-"
                     autoFocus={index === 0}
+                    autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                    name={index === 0 ? 'one-time-code' : slotId}
+                    aria-label={`رقم ${index + 1} کد تایید`}
                     className={cn(
                       'w-[52px] !h-14 rounded-xl border-[1.5px] bg-muted/30 text-center text-2xl font-bold text-foreground cursor-text transition-all duration-200 shadow-none ring-0',
                       'focus-visible:border-primary focus-visible:bg-card focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.15)] focus-visible:ring-0 focus-visible:ring-offset-0',

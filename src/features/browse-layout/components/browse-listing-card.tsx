@@ -1,34 +1,16 @@
 import { cn } from '@/utils';
+import { Images } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-const LISTING_CARD_TITLE_MAX_CHARS = 50;
-
-function listingCardTitleParts(title: string): {
-  display: string;
-  fullTitle: string;
-  showTooltip: boolean;
-} {
-  const fullTitle = title.trim();
-  const chars = Array.from(fullTitle);
-  if (chars.length <= LISTING_CARD_TITLE_MAX_CHARS) {
-    return { display: fullTitle, fullTitle, showTooltip: false };
-  }
-  return {
-    display: `${chars.slice(0, LISTING_CARD_TITLE_MAX_CHARS).join('')}…`,
-    fullTitle,
-    showTooltip: true,
-  };
-}
-
 export type BrowseListingKind = 'sale' | 'buy' | 'auction' | 'tender';
 
 const kindBadgeClass: Record<BrowseListingKind, string> = {
-  sale: 'text-primary',
-  buy: 'text-emerald-600',
-  auction: 'text-amber-500',
-  tender: 'text-violet-700 dark:text-violet-300',
+  sale: 'bg-primary/90 text-white',
+  buy: 'bg-emerald-600/90 text-white',
+  auction: 'bg-amber-500/90 text-black',
+  tender: 'bg-violet-700/90 text-white',
 };
 
 type BrowseListingCardProps = {
@@ -39,11 +21,12 @@ type BrowseListingCardProps = {
   badgeLabel: string;
   listingKind: BrowseListingKind;
   locationLine: string;
-  timeLine: string;
+  timeLine?: string;
   title: string;
   /** خط میانی مثل وضعیت کالا (مثلاً «نو»، «در حد نو») */
   subtitle?: string;
-  priceLine: string;
+  /** در صورت نبود یا خالی، ردیف نارنجی قیمت مخفی می‌شود. */
+  priceLine?: string;
   /** واحد قیمت (مثلاً هر کیلو) — با تایپوگرافی کوچک‌تر کنار مبلغ */
   priceUnitSuffix?: string;
   /** برچسب کوچک در ردیف پایین مثل «فروشگاه» / «نردبان شده» */
@@ -69,11 +52,12 @@ function ListingCardInner({
   mediaCount,
   footer,
 }: Omit<BrowseListingCardProps, 'href' | 'className'>) {
-  const titleParts = listingCardTitleParts(title);
+  const titleText = title.trim();
+  const showPriceRow = Boolean((priceLine ?? '').trim() || priceUnitSuffix);
 
   return (
     <div className="flex min-h-[140px] min-w-0 flex-row items-stretch" dir="ltr">
-      <div className="relative h-[140px] w-[140px] shrink-0 bg-muted sm:h-[148px] sm:w-[148px]">
+      <div className="relative h-[140px] w-[126px] shrink-0 bg-muted sm:h-[148px] sm:w-[148px]">
         {imageSrc ? (
           <Image
             src={imageSrc}
@@ -88,15 +72,16 @@ function ListingCardInner({
         )}
         <div
           className={cn(
-            'absolute start-2 top-2 rounded-full bg-black/14 px-2 py-0.5 text-[9px] font-extrabold shadow-sm backdrop-blur-sm sm:text-[10px] dark:bg-black/18',
+            'absolute start-2 top-2 rounded-full px-2 py-0.5 text-[9px] font-extrabold shadow-sm backdrop-blur-sm sm:text-[10px]',
             kindBadgeClass[listingKind]
           )}
         >
           {badgeLabel}
         </div>
         {mediaCount != null && mediaCount > 1 ? (
-          <div className="absolute bottom-1.5 start-1.5 flex min-w-[1.25rem] items-center justify-center rounded bg-background/90 px-1 py-0.5 text-[9px] font-bold text-foreground shadow-sm">
-            {mediaCount.toLocaleString('fa-IR')}
+          <div className="absolute bottom-1.5 start-1.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white shadow-sm backdrop-blur-sm">
+            <Images className="h-2.5 w-2.5 shrink-0" aria-hidden />
+            <span>{mediaCount.toLocaleString('fa-IR')}</span>
           </div>
         ) : null}
       </div>
@@ -106,28 +91,34 @@ function ListingCardInner({
         dir="rtl"
       >
         <h3
-          className="shrink-0 line-clamp-1 text-[13px] font-bold leading-snug text-foreground sm:text-[14px] sm:leading-snug"
-          title={titleParts.showTooltip ? titleParts.fullTitle : undefined}
+          className="min-w-0 shrink-0 whitespace-normal break-words text-balance line-clamp-4 text-[13px] font-bold leading-snug text-foreground sm:text-[14px] sm:leading-snug lg:text-[16px]"
+          title={titleText.length > 0 ? titleText : undefined}
         >
-          {titleParts.display}
+          {titleText}
         </h3>
         <div className="flex min-h-0 flex-1 flex-col justify-end pt-1">
           <div className="flex flex-col justify-between gap-1">
             {subtitle ? (
-              <p className="line-clamp-1 shrink-0 text-[11px] text-muted-foreground">{subtitle}</p>
+              <p className="line-clamp-1 shrink-0 text-[11px] text-muted-foreground lg:text-[13px]">
+                {subtitle}
+              </p>
             ) : null}
-            <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0">
-              <span className="min-w-0 truncate text-[12px] font-extrabold text-orange-600 sm:text-[13px] dark:text-orange-400">
-                {priceLine}
-              </span>
-              {priceUnitSuffix ? (
-                <span className="shrink-0 text-[10px] font-semibold text-orange-600/85 sm:text-[11px] dark:text-orange-400/90">
-                  {priceUnitSuffix}
-                </span>
-              ) : null}
-            </p>
+            {showPriceRow ? (
+              <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0">
+                {(priceLine ?? '').trim() ? (
+                  <span className="min-w-0 truncate text-[11px] font-extrabold text-orange-600 sm:text-[12px] dark:text-orange-400 lg:text-[14px]">
+                    {priceLine}
+                  </span>
+                ) : null}
+                {priceUnitSuffix ? (
+                  <span className="shrink-0 text-[10px] font-semibold text-orange-600/85 sm:text-[10px] dark:text-orange-400/90 lg:text-[12px]">
+                    {priceUnitSuffix}
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
             <div className="shrink-0">
-              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-muted-foreground lg:text-[12px]">
                 {footerHighlight ? (
                   <span className="shrink-0 font-semibold text-foreground">{footerHighlight}</span>
                 ) : null}
@@ -136,11 +127,15 @@ function ListingCardInner({
                     |
                   </span>
                 ) : null}
-                <span className="min-w-0 truncate text-[11px]">{locationLine}</span>
-                <span className="text-border" aria-hidden>
-                  ·
-                </span>
-                <span className="shrink-0">{timeLine}</span>
+                <span className="min-w-0 truncate text-[11px] lg:text-[13px]">{locationLine}</span>
+                {timeLine ? (
+                  <>
+                    <span className="text-border" aria-hidden>
+                      ·
+                    </span>
+                    <span className="shrink-0">{timeLine}</span>
+                  </>
+                ) : null}
               </div>
               {footer}
             </div>
@@ -187,7 +182,7 @@ export function BrowseListingSkeletonCard({ className }: { className?: string })
       )}
       dir="ltr"
     >
-      <div className="h-[140px] w-[140px] shrink-0 bg-muted/90 sm:h-[148px] sm:w-[148px]" />
+      <div className="h-[140px] w-[126px] shrink-0 bg-muted/90 sm:h-[148px] sm:w-[148px]" />
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 border-s border-border/40 px-3 py-2.5 sm:px-3.5">
         <div className="h-3.5 w-[92%] rounded-full bg-muted/90" />
         <div className="h-3 w-[55%] rounded-full bg-muted/90" />

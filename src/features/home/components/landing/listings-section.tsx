@@ -2,7 +2,6 @@ import { fetchPublicListings } from '@/lib/public-listings-fetch';
 import { ListingsSectionClient } from './listings-section-client';
 
 const HOME_LISTINGS_LIMIT = 10;
-const HOME_LISTINGS_REVALIDATE_SECONDS = 120;
 
 async function fetchHomeListingsByType(type: 'SELL' | 'BUY') {
   const params = new URLSearchParams();
@@ -10,12 +9,7 @@ async function fetchHomeListingsByType(type: 'SELL' | 'BUY') {
   params.set('page', '1');
   params.set('limit', String(HOME_LISTINGS_LIMIT));
   params.set('showOnHomePage', 'true');
-  return fetchPublicListings(params, {
-    next: {
-      revalidate: HOME_LISTINGS_REVALIDATE_SECONDS,
-      tags: ['home-listings', `home-listings:${type.toLowerCase()}`],
-    },
-  });
+  return fetchPublicListings(params, { cache: 'no-store' });
 }
 
 export async function ListingsSection() {
