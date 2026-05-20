@@ -168,6 +168,8 @@ export type BrowseFilterCategoryTreeProps = {
   className?: string;
   /** ردیف‌های ظریف‌تر برای فیلتر کاتالوگ آگهی‌ها */
   compact?: boolean;
+  /** لیست دسته کل ارتفاع والد را پر می‌کند (مثلاً داخل مودال موبایل). */
+  fillHeight?: boolean;
 };
 
 /** درخت دستهٔ فشرده برای سایدبار فیلتر: آیکن باز/بسته، چک باکس دکوراتیو، عنوان. */
@@ -178,6 +180,7 @@ export function BrowseFilterCategoryTree({
   onClearCategory,
   className,
   compact = false,
+  fillHeight = false,
 }: BrowseFilterCategoryTreeProps) {
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
   const [searchQuery, setSearchQuery] = useState('');
@@ -221,8 +224,8 @@ export function BrowseFilterCategoryTree({
   };
 
   return (
-    <div className={cn('space-y-0', className)}>
-      <div className="space-y-2">
+    <div className={cn('space-y-0', fillHeight && 'flex h-full min-h-0 flex-col', className)}>
+      <div className={cn('space-y-2', fillHeight && 'flex min-h-0 flex-1 flex-col')}>
         <div className="relative">
           <Search
             className="pointer-events-none absolute right-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
@@ -240,7 +243,11 @@ export function BrowseFilterCategoryTree({
           className={cn(
             'category-filter-scroll min-h-0 overflow-y-auto',
             // سقف ارتفاع برای اینکه لیست زیاد، خودش اسکرول بخورد.
-            compact ? 'max-h-[260px]' : 'max-h-[300px]',
+            fillHeight
+              ? 'max-h-none flex-1 overscroll-y-contain [-webkit-overflow-scrolling:touch]'
+              : compact
+                ? 'max-h-[min(300px,52dvh)]'
+                : 'max-h-[300px]',
             'py-0'
           )}
         >
@@ -323,21 +330,30 @@ const SKELETON_ROW_KEYS = [
 export function BrowseFilterCategoryTreeSkeleton({
   rows = 8,
   compact = false,
+  fillHeight = false,
 }: {
   rows?: number;
   compact?: boolean;
+  fillHeight?: boolean;
 }) {
   const count = Math.min(Math.max(rows, 1), SKELETON_ROW_KEYS.length);
   const indents = compact ? ([0, 0, 10, 10, 20, 10, 0, 10] as const) : SKELETON_INDENTS_PX;
   return (
-    <div className="space-y-2 py-0" aria-hidden="true">
-      <div className="relative">
+    <div
+      className={cn('space-y-2 py-0', fillHeight && 'flex h-full min-h-0 flex-col')}
+      aria-hidden="true"
+    >
+      <div className="relative shrink-0">
         <div className="h-9 w-full rounded-md bg-muted/80" />
       </div>
       <div
         className={cn(
           'category-filter-scroll overflow-y-auto py-0',
-          compact ? 'max-h-[260px]' : 'max-h-[300px]'
+          fillHeight
+            ? 'max-h-none min-h-0 flex-1 overscroll-y-contain [-webkit-overflow-scrolling:touch]'
+            : compact
+              ? 'max-h-[min(300px,52dvh)]'
+              : 'max-h-[300px]'
         )}
       >
         <div className="space-y-0 py-0">

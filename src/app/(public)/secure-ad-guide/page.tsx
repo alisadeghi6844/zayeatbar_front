@@ -96,7 +96,7 @@ const GUIDES = [
       },
       {
         type: 'info',
-        text: 'در صورت بروز مشکل، سریعاً با پشتیبانی «بازار ضایعات» تماس بگیرید.',
+        text: 'در صورت بروز مشکل، سریعاً با پشتیبانی «ضایعات بار» تماس بگیرید.',
       },
       {
         type: 'info',
@@ -108,9 +108,9 @@ const GUIDES = [
 
 const SAFE_TIPS = [
   'هرگز اطلاعات حساب بانکی خود را به دیگران اعلام نکنید.',
-  '«بازار ضایعات» هیچ‌گاه از شما درخواست رمز عبور یا کد تأیید نمی‌کند.',
+  '«ضایعات بار» هیچ‌گاه از شما درخواست رمز عبور یا کد تأیید نمی‌کند.',
   'در صورت مواجهه با کلاهبرداری، موضوع را به پلیس فتا اطلاع دهید.',
-  'توجه داشته باشید که «بازار ضایعات» واسطه پرداخت نیست.',
+  'توجه داشته باشید که «ضایعات بار» واسطه پرداخت نیست.',
 ];
 
 const WARNING_SIGNS = [
@@ -139,7 +139,7 @@ export default function SecureAdGuidePage() {
           </div>
           <div className="flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">
             <ShieldCheck className="h-4 w-4" />
-            راهنمای معامله امن در «بازار ضایعات»
+            راهنمای معامله امن در «ضایعات بار»
           </div>
         </div>
 
@@ -177,7 +177,7 @@ export default function SecureAdGuidePage() {
                 نیاز به راهنمایی دارید؟
               </div>
               <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
-                تیم پشتیبانی «بازار ضایعات» آماده پاسخ‌گویی به سوالات شما درباره ایمنی معاملات است.
+                تیم پشتیبانی «ضایعات بار» آماده پاسخ‌گویی به سوالات شما درباره ایمنی معاملات است.
               </p>
               <div className="flex flex-col gap-2.5">
                 <Button asChild className="h-10 gap-2 text-sm font-semibold">
@@ -211,7 +211,7 @@ export default function SecureAdGuidePage() {
                   </h1>
                 </div>
                 <p className="text-[14px] leading-7 text-muted-foreground sm:text-[15px] sm:leading-8">
-                  در «بازار ضایعات»، امنیت معاملات برای ما اهمیت بالایی دارد. این راهنما به شما کمک
+                  در «ضایعات بار»، امنیت معاملات برای ما اهمیت بالایی دارد. این راهنما به شما کمک
                   می‌کند تا با شناخت نشانه‌های آگهی‌های مشکوک و رعایت نکات ایمنی، معاملات امن‌تری انجام
                   دهید.
                 </p>

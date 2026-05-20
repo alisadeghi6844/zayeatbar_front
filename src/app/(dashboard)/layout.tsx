@@ -89,6 +89,10 @@ function DashboardLayoutContent({
   }
 
   const useCompactMobileHeader = pathname.startsWith(ROUTES.DASHBOARD);
+  const isDashboardAccountMobileSpacing =
+    pathname === ROUTES.DASHBOARD_ACCOUNT
+      ? 'max-md:pt-0 pt-[10px] md:pt-[84px]'
+      : 'pt-[10px] md:pt-[84px]';
 
   return (
     <div className="h-dvh bg-[radial-gradient(circle_at_top_right,hsl(var(--accent)/0.25)_0%,transparent_28%),linear-gradient(180deg,hsl(var(--secondary)/0.45)_0%,hsl(var(--background))_180px)]">
@@ -123,9 +127,9 @@ function DashboardLayoutContent({
         )}
       </div>
       <div
-        className={`mx-auto w-full max-w-[1680px] md:px-3 pb-[88px] md:pb-4 lg:px-4 ${
+        className={`mx-auto w-full max-w-[1680px] md:px-3 pb-[72px] md:pb-4 lg:px-4 ${
           useCompactMobileHeader
-            ? 'h-[calc(100dvh-3.5rem-70px)] pt-[10px]'
+            ? `h-[calc(100dvh-3.5rem-70px)] ${isDashboardAccountMobileSpacing}`
             : /* هدر داشبورد = PublicHeader با دو ردیف دسکتاپ (~۱۳۲px)؛ با فاصله 70px از بالا */
               ' pt-[70px]'
         }`}

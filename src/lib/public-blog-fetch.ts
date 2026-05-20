@@ -165,13 +165,30 @@ export function unwrapPublicBlogPostsResponse(
   };
 }
 
+function normalizeBlogPost(data: unknown): PublicBlogPost | null {
+  const post = parsePostObject(data);
+  if (!post) return null;
+  return {
+    ...post,
+    seoTags: Array.isArray(post.seoTags) ? post.seoTags.filter(Boolean) : [],
+  };
+}
+
 export function unwrapPublicBlogPostDetailResponse(raw: unknown): PublicBlogPost | null {
   if (!raw || typeof raw !== 'object') return null;
   const asWrapped = raw as { success?: unknown; data?: unknown };
-  if (asWrapped.data && typeof asWrapped.data === 'object') {
-    return parsePostObject(asWrapped.data);
+  const payload = asWrapped.data ?? raw;
+  if (!payload || typeof payload !== 'object') return null;
+
+  const asPaginated = payload as { data?: unknown };
+  if (asPaginated.data !== undefined) {
+    if (Array.isArray(asPaginated.data)) {
+      return normalizeBlogPost(asPaginated.data[0]);
+    }
+    return normalizeBlogPost(asPaginated.data);
   }
-  return parsePostObject(raw);
+
+  return normalizeBlogPost(payload);
 }
 
 export function publicApiBaseUrl(): string {
@@ -247,6 +264,19 @@ export async function fetchPublicBlogPostByIdCached(id: string): Promise<PublicB
     });
     const rawText = await response.text();
 
+    if (shouldLog) {
+      // eslint-disable-next-line no-console
+      console.log('[Blog][Detail] response', {
+        id,
+        url,
+        ok: response.ok,
+        status: response.status,
+        statusText: response.statusText,
+      });
+      // eslint-disable-next-line no-console
+      console.log('[Blog][Detail] raw-backend-response', { id, url, body: rawText });
+    }
+
     if (!response.ok) return null;
     let raw: unknown;
     try {
@@ -256,9 +286,8 @@ export async function fetchPublicBlogPostByIdCached(id: string): Promise<PublicB
     }
     const detail = unwrapPublicBlogPostDetailResponse(raw);
     if (shouldLog) {
-      const parsedDetailArray = detail ? [detail] : [];
       // eslint-disable-next-line no-console
-      console.log('[Blog][Detail] parsed-array', parsedDetailArray);
+      console.log('[Blog][Detail] parsed', detail);
     }
     return detail;
   } catch {

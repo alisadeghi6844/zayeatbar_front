@@ -2,6 +2,10 @@
 
 import { ROUTES } from '@/constants';
 import {
+  type CatalogQuery,
+  catalogPathWithQuery,
+} from '@/features/browse-layout/lib/catalog-query';
+import {
   formatListingPriceParts,
   formatListingRelativeTime,
   listingLocationLine,
@@ -9,7 +13,7 @@ import {
   listingSubtitle,
 } from '@/features/browse-layout/lib/listing-catalog-mappers';
 import type { Listing } from '@/types';
-import { cn } from '@/utils';
+import { cn, parseApiDate } from '@/utils';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import Image from 'next/image';
@@ -100,8 +104,44 @@ function ListingCardItem({ listing }: { listing: Listing }) {
   );
 }
 
-function ViewAllListingsCard({ type }: { type?: HomeListingTab }) {
-  const href = type ? `${ROUTES.LISTINGS}?type=${encodeURIComponent(type)}` : ROUTES.LISTINGS;
+function buildListingsCatalogHref(
+  type: HomeListingTab | undefined,
+  categoryId?: string,
+  categoryName?: string,
+  listingsSearch?: string
+): string {
+  const trimmedSearch = listingsSearch?.trim();
+  if (trimmedSearch) {
+    const query: CatalogQuery = {
+      sort: 'NEWEST',
+      page: 1,
+      limit: 18,
+      search: trimmedSearch,
+      ...(type ? { type } : {}),
+    };
+    return catalogPathWithQuery(ROUTES.LISTINGS, query);
+  }
+
+  const params = new URLSearchParams();
+  if (type) params.set('type', type);
+  if (categoryId?.trim()) params.set('categoryId', categoryId.trim());
+  if (categoryName?.trim()) params.set('categoryName', categoryName.trim());
+  const qs = params.toString();
+  return qs ? `${ROUTES.LISTINGS}?${qs}` : ROUTES.LISTINGS;
+}
+
+function ViewAllListingsCard({
+  type,
+  categoryId,
+  categoryName,
+  listingsSearch,
+}: {
+  type?: HomeListingTab;
+  categoryId?: string;
+  categoryName?: string;
+  listingsSearch?: string;
+}) {
+  const href = buildListingsCatalogHref(type, categoryId, categoryName, listingsSearch);
   const title =
     type === 'SELL'
       ? 'مشاهده همه آگهی‌های فروش'
@@ -141,20 +181,37 @@ function ViewAllListingsCard({ type }: { type?: HomeListingTab }) {
   );
 }
 
+export type ListingsSectionClientProps = {
+  sellListings: Listing[];
+  buyListings: Listing[];
+  /** فیلتر دسته — لینک «مشاهده همه» و کارت پایانی */
+  categoryId?: string;
+  categoryName?: string;
+  /** جستجوی کاتالوگ آگهی (`search=`) — مثل صفحه آگهی‌ها */
+  listingsSearch?: string;
+  sectionTitle?: string;
+  className?: string;
+  containerClassName?: string;
+};
+
 export function ListingsSectionClient({
   sellListings,
   buyListings,
-}: {
-  sellListings: Listing[];
-  buyListings: Listing[];
-}) {
+  categoryId,
+  categoryName,
+  listingsSearch,
+  sectionTitle = 'آگهی‌های خرید و فروش',
+  className,
+  containerClassName,
+}: ListingsSectionClientProps) {
   const [activeTab, setActiveTab] = useState<HomeListingTab>('SELL');
   const [isMobile, setIsMobile] = useState(false);
 
   const mergedMobileListings = useMemo(
     () =>
       [...sellListings, ...buyListings].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        (a, b) =>
+          (parseApiDate(b.createdAt)?.getTime() ?? 0) - (parseApiDate(a.createdAt)?.getTime() ?? 0)
       ),
     [buyListings, sellListings]
   );
@@ -163,8 +220,8 @@ export function ListingsSectionClient({
     return activeTab === 'SELL' ? sellListings : buyListings;
   }, [activeTab, buyListings, isMobile, mergedMobileListings, sellListings]);
   const listingsCatalogHref = isMobile
-    ? ROUTES.LISTINGS
-    : `${ROUTES.LISTINGS}?type=${encodeURIComponent(activeTab)}`;
+    ? buildListingsCatalogHref(undefined, categoryId, categoryName, listingsSearch)
+    : buildListingsCatalogHref(activeTab, categoryId, categoryName, listingsSearch);
 
   const safeListings = useMemo(() => activeListings ?? [], [activeListings]);
 
@@ -205,10 +262,21 @@ export function ListingsSectionClient({
   }, []);
 
   return (
-    <section className="bg-card py-10 md:py-12 md:max-[998px]:py-10">
-      <div className="mx-auto w-full max-w-[1280px] px-4 md:px-6 md:max-[998px]:px-5">
-        <h2 className="mb-5 hidden text-right text-[22px] font-bold text-foreground sm:block md:max-[998px]:mb-4 md:max-[998px]:text-[20px]">
-          آگهی‌های خرید و فروش
+    <section
+      className={cn('bg-card py-10 md:py-12 md:max-[998px]:py-10', className)}
+      aria-labelledby="listings-section-heading"
+    >
+      <div
+        className={cn(
+          'mx-auto w-full max-w-[1280px] px-4 md:px-6 md:max-[998px]:px-5',
+          containerClassName
+        )}
+      >
+        <h2
+          id="listings-section-heading"
+          className="mb-5 hidden text-right text-[22px] font-bold text-foreground sm:block md:max-[998px]:mb-4 md:max-[998px]:text-[20px]"
+        >
+          {sectionTitle}
         </h2>
         <div className="mb-6 flex items-center justify-between gap-4 border-b border-border pb-3 md:gap-6 md:pb-3.5 md:max-[998px]:mb-5 md:max-[998px]:pb-2.5">
           <div className="hidden gap-4 overflow-x-auto sm:flex md:gap-6 md:max-[998px]:gap-4">
@@ -230,7 +298,7 @@ export function ListingsSectionClient({
           </div>
           <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
             <span className="text-right text-md md:text-lg font-bold text-foreground sm:hidden">
-              آگهی‌های خرید و فروش
+              {sectionTitle}
             </span>
             <Link
               href={listingsCatalogHref}
@@ -277,7 +345,12 @@ export function ListingsSectionClient({
                       </div>
                     ))}
                     <div className="min-w-0 flex-[0_0_200px] sm:flex-[0_0_232px] md:flex-[0_0_258px]">
-                      <ViewAllListingsCard type={isMobile ? undefined : activeTab} />
+                      <ViewAllListingsCard
+                        type={isMobile ? undefined : activeTab}
+                        categoryId={categoryId}
+                        categoryName={categoryName}
+                        listingsSearch={listingsSearch}
+                      />
                     </div>
                   </>
                 ) : (

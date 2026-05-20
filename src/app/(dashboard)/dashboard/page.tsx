@@ -174,9 +174,9 @@ export default function DashboardPage() {
           </div>
 
           <Button asChild className="h-11 px-5 text-sm font-extrabold">
-            <Link href={ROUTES.POST_AD} aria-label="ثبت آگهی جدید">
+            <Link href={ROUTES.POST_AD} aria-label="ثبت رایگان آگهی جدید">
               <Plus className="size-4" />
-              ثبت آگهی جدید
+              ثبت رایگان آگهی جدید
             </Link>
           </Button>
         </div>

@@ -2,10 +2,12 @@ import { config } from '@/config';
 import { ROUTES } from '@/constants';
 import type { Listing } from '@/types';
 import type { Metadata } from 'next';
-import { type CatalogQuery, catalogPathWithCanonicalQuery } from './catalog-query';
+import { type CatalogQuery, catalogPathWithQuery } from './catalog-query';
 
 export function buildCatalogMetadata(query: CatalogQuery): Metadata {
   const parts: string[] = [];
+  const categoryHeadline = query.categoryName?.trim();
+  if (categoryHeadline) parts.push(categoryHeadline);
   if (query.title) parts.push(`«${query.title}»`);
   if (query.type === 'BUY') parts.push('درخواست خرید');
   if (query.type === 'SELL') parts.push('فروش');
@@ -30,7 +32,7 @@ export function buildCatalogMetadata(query: CatalogQuery): Metadata {
     description,
     robots: { index: true, follow: true },
     alternates: {
-      canonical: catalogPathWithCanonicalQuery(ROUTES.LISTINGS, query),
+      canonical: catalogPathWithQuery(ROUTES.LISTINGS, query),
     },
     openGraph: {
       title,

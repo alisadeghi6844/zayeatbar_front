@@ -26,22 +26,23 @@ function ListingCardItem({ listing }: { listing: Listing }) {
   return (
     <Link
       href={ROUTES.LISTING_PUBLIC_DETAIL(listing.id)}
-      className="block w-full shrink-0 overflow-hidden rounded-lg border-2 border-border bg-card shadow-sm transition-shadow hover:shadow-md flex flex-col"
+      className="flex h-[292px] w-full shrink-0 flex-col overflow-hidden rounded-lg border border-border/60 bg-card shadow-sm transition-shadow hover:shadow-md sm:h-[306px] md:h-[324px] touch-pan-y"
     >
-      <div className="relative h-[124px] bg-secondary">
+      <div className="relative h-[114px] bg-secondary md:h-[124px]">
         <Image
           src={imageSrc}
           alt={listing.title}
           fill
           unoptimized
           className="object-cover"
-          sizes="258px"
+          sizes="(max-width: 640px) 200px, (max-width: 768px) 232px, 258px"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/5 to-black/40" />
-        <div className="absolute right-3 top-3 left-3 flex items-start justify-between gap-3">
+        <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2 md:right-3 md:left-3 md:top-3 md:gap-3">
           <div
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 text-[11px] font-bold whitespace-nowrap',
+              'inline-flex items-center gap-1.5 rounded-full bg-white/92 px-2 py-1 font-bold whitespace-nowrap',
+              'text-[10px] md:text-[11px]',
               listing.type === 'SELL' ? 'text-primary' : 'text-emerald-600'
             )}
           >
@@ -51,31 +52,39 @@ function ListingCardItem({ listing }: { listing: Listing }) {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <div className="line-clamp-2 min-h-[25px] text-[14px] font-bold leading-6 text-foreground">
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 md:gap-2 md:p-3">
+        <div className="min-h-[24px] line-clamp-2 text-[13px] font-bold leading-5 text-foreground md:min-h-[25px] md:text-[14px] md:leading-6">
           {listing.title}
         </div>
 
         {subtitle ? (
-          <div className="rounded-md bg-background px-2.5 py-2">
-            <div className="truncate text-sm font-semibold text-foreground">{subtitle}</div>
+          <div className="rounded-md bg-background px-2 py-1.5 md:px-2.5 md:py-2">
+            <div className="truncate text-[12px] font-semibold text-foreground md:text-sm">
+              {subtitle}
+            </div>
           </div>
         ) : null}
 
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 shrink-0 opacity-80" />
-          <span className="truncate leading-5">{location}</span>
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground md:gap-1.5 md:text-xs">
+          <MapPin className="h-3 w-3 shrink-0 opacity-80 md:h-3.5 md:w-3.5" />
+          <span className="truncate leading-4 md:leading-5">{location}</span>
         </div>
 
-        <div className="mt-auto flex items-end justify-between gap-2 border-t border-muted/80 pt-2">
+        <div className="mt-auto flex items-end justify-between gap-1.5 border-t border-muted/80 pt-1.5 md:gap-2 md:pt-2">
           <div>
-            <div className="mb-1 whitespace-nowrap text-[11px] text-muted-foreground">قیمت</div>
-            <div className="truncate text-[14px] font-extrabold text-foreground">{main}</div>
+            <div className="mb-0.5 whitespace-nowrap text-[10px] text-muted-foreground md:mb-1 md:text-[11px]">
+              قیمت
+            </div>
+            <div className="truncate text-[13px] font-extrabold text-foreground md:text-[14px]">
+              {main}
+            </div>
             {unitSuffix ? (
-              <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{unitSuffix}</div>
+              <div className="mt-0.5 truncate text-[10px] text-muted-foreground md:text-[11px]">
+                {unitSuffix}
+              </div>
             ) : null}
           </div>
-          <span className="shrink-0 whitespace-nowrap text-[11px] font-semibold text-muted-foreground">
+          <span className="shrink-0 whitespace-nowrap text-[10px] font-semibold text-muted-foreground md:text-[11px]">
             {relativeTime ?? '-'}
           </span>
         </div>
@@ -150,12 +159,15 @@ export function RelatedListingsSlider({
           <div className="md:px-11 md:max-[998px]:px-8">
             <div
               ref={emblaRef}
-              className="overflow-hidden pb-2 [-webkit-tap-highlight-color:transparent]"
+              className="overflow-hidden pb-2 [-webkit-tap-highlight-color:transparent] touch-pan-y"
               dir="rtl"
             >
-              <div className="flex touch-pan-x gap-4 md:max-[998px]:gap-3">
+              <div className="flex gap-2.5 sm:gap-3 md:gap-3 md:max-[998px]:gap-3 lg:gap-4">
                 {safeListings.map((listing) => (
-                  <div key={listing.id} className="min-w-0 shrink-0 flex-[0_0_258px]">
+                  <div
+                    key={listing.id}
+                    className="min-w-0 shrink-0 flex-[0_0_200px] sm:flex-[0_0_232px] md:flex-[0_0_258px]"
+                  >
                     <ListingCardItem listing={listing} />
                   </div>
                 ))}

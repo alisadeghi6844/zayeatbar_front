@@ -10,6 +10,7 @@ type CategoryFieldProps = {
   selectedCategoryPath?: string[];
   onSelectCategory?: (category: ClientCategory, path: string[]) => void;
   onClear?: () => void;
+  variant?: 'default' | 'compact';
 };
 
 export function CategoryField({
@@ -21,14 +22,24 @@ export function CategoryField({
   selectedCategoryPath,
   onSelectCategory,
   onClear,
+  variant = 'default',
 }: CategoryFieldProps) {
+  const compact = variant === 'compact';
+
   return (
     <div className={className}>
-      <div className="space-y-3">
-        <p className="text-[15px] font-semibold text-foreground">
+      <div className={compact ? 'space-y-2 max-md:space-y-4 md:space-y-3' : 'space-y-3'}>
+        <p
+          className={
+            compact
+              ? 'text-[13px] font-semibold text-foreground max-md:text-[12px] md:text-[15px]'
+              : 'text-[15px] font-semibold text-foreground'
+          }
+        >
           دسته‌بندی {required ? <span className="mr-1 text-destructive">*</span> : null}
         </p>
         <CategoryTree
+          variant={variant}
           categories={categories}
           selectedCategoryId={selectedCategoryId}
           selectedCategoryPath={selectedCategoryPath}

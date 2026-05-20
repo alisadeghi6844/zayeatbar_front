@@ -224,6 +224,8 @@ export const ListingService = {
       categoryId?: string;
       sortBy?: string;
       sortOrder?: 'asc' | 'desc';
+      page?: number;
+      limit?: number;
     }
   ): Promise<Listing[]> {
     const params = new URLSearchParams();
@@ -242,6 +244,8 @@ export const ListingService = {
       const order = filters?.sortOrder === 'desc' ? 'desc' : 'asc';
       params.set('sortOrder', order);
     }
+    if (filters?.page != null && filters.page > 0) params.set('page', String(filters.page));
+    if (filters?.limit != null && filters.limit > 0) params.set('limit', String(filters.limit));
 
     const query = params.toString();
     const response = await ApiHandler.get<ListingCollectionResponse>(

@@ -17,11 +17,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id: rawId } = await params;
   const id = rawId.trim();
   if (!id) {
-    return { title: 'کاربر یافت نشد | بازار ضایعات' };
+    return { title: 'کاربر یافت نشد | ضایعات بار' };
   }
   const profile = await fetchPublicMarketUserProfileCached(id);
   if (!profile) {
-    return { title: 'کاربر یافت نشد | بازار ضایعات' };
+    return { title: 'کاربر یافت نشد | ضایعات بار' };
   }
   const name = marketProfileDisplayName(profile) || 'کاربر';
   const path = ROUTES.MARKET_USER_PROFILE(id);

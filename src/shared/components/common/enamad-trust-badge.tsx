@@ -1,6 +1,10 @@
-'use client';
-
 import { cn } from '@/utils';
+import type { ImgHTMLAttributes } from 'react';
+
+const ENAMAD_ID = '727221';
+const ENAMAD_CODE = 'HYsKn03k9YCjFQkKWHVw91xbrTkChGZA';
+const ENAMAD_TRUST_URL = `https://trustseal.enamad.ir/?id=${ENAMAD_ID}&Code=${ENAMAD_CODE}`;
+const ENAMAD_LOGO_URL = `https://trustseal.enamad.ir/logo.aspx?id=${ENAMAD_ID}&Code=${ENAMAD_CODE}`;
 
 type EnamadTrustBadgeProps = {
   className?: string;
@@ -8,25 +12,25 @@ type EnamadTrustBadgeProps = {
 };
 
 export function EnamadTrustBadge({ className, imageClassName }: EnamadTrustBadgeProps) {
+  const imgProps = {
+    referrerPolicy: 'origin' as const,
+    src: ENAMAD_LOGO_URL,
+    alt: 'نماد اعتماد الکترونیکی e-namad',
+    style: { cursor: 'pointer' },
+    code: ENAMAD_CODE,
+    className: cn('h-auto w-auto max-w-full', imageClassName),
+    decoding: 'async' as const,
+  } satisfies ImgHTMLAttributes<HTMLImageElement> & { code?: string };
+
   return (
     <a
-      href="https://trustseal.enamad.ir/?id=6154712&Code=HYsKn03k9YCjFQkKWHVw91xbrTkChGZA"
+      href={ENAMAD_TRUST_URL}
       target="_blank"
       rel="noopener noreferrer"
       referrerPolicy="origin"
-      className={cn(
-        'inline-flex items-center justify-center rounded-xl border border-border/70 bg-card/70 p-1.5',
-        className
-      )}
-      aria-label="اعتبار اینماد"
+      className={cn('inline-block', className)}
     >
-      <img
-        referrerPolicy="origin"
-        src="https://trustseal.enamad.ir/logo.aspx?id=6154712&Code=HYsKn03k9YCjFQkKWHVw91xbrTkChGZA"
-        alt="نماد اعتماد الکترونیکی"
-        className={cn('h-16 w-auto max-w-full cursor-pointer sm:h-[72px]', imageClassName)}
-        decoding="async"
-      />
+      <img {...imgProps} alt="نماد اعتماد الکترونیکی e-namad" />
     </a>
   );
 }

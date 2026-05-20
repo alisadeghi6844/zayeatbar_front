@@ -48,7 +48,7 @@ function SectionTitle({ children, first = false }: { children: React.ReactNode; 
     <h3
       className={cn(
         'border-b border-border pb-3 text-lg font-bold text-foreground',
-        first ? 'mb-4 mt-0' : 'mb-5 mt-8'
+        first ? 'mb-4 mt-0 max-md:mb-5' : 'mb-5 mt-8 max-md:mt-8'
       )}
     >
       {children}
@@ -479,7 +479,7 @@ export function SaleAdFinalizeStep({ onPrevious }: SaleAdFinalizeStepProps) {
       completedSteps={maxCompletedStep >= 3 ? [1, 2, 3] : [1, 2]}
     >
       <SectionTitle first>تعیین قیمت</SectionTitle>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 max-md:gap-6 lg:grid-cols-3">
         {listingAdPriceOptions(listingType).map((option) => {
           const active = option.id === priceType;
           return (
@@ -517,8 +517,8 @@ export function SaleAdFinalizeStep({ onPrevious }: SaleAdFinalizeStepProps) {
       </div>
 
       {priceType === 'FIXED' ? (
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-3">
+        <div className="mt-5 grid grid-cols-1 gap-4 max-md:mt-6 max-md:gap-6 md:grid-cols-2">
+          <div className="space-y-3 max-md:space-y-4">
             <label htmlFor="total-price" className="text-[15px] font-semibold text-foreground">
               قیمت <span className="mr-1 text-destructive">*</span>
             </label>
@@ -535,7 +535,7 @@ export function SaleAdFinalizeStep({ onPrevious }: SaleAdFinalizeStepProps) {
               required
             />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3 max-md:space-y-4">
             <label htmlFor="price-unit" className="text-[15px] font-semibold text-foreground">
               واحد <span className="mr-1 text-destructive">*</span>
             </label>
@@ -574,7 +574,7 @@ export function SaleAdFinalizeStep({ onPrevious }: SaleAdFinalizeStepProps) {
         onSetMain={handleSetMainImage}
       />
 
-      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 max-md:mt-12 max-md:gap-4 max-md:pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Button
           type="button"
           variant="outline"

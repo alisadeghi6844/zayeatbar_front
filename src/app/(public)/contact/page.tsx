@@ -96,7 +96,7 @@ export default function ContactPage() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-[308px_minmax(0,1fr)]">
-          <aside className="sticky top-24 flex flex-col gap-4">
+          <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
             <Card className="border-border p-5 shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
               <div className="mb-4 flex items-center gap-2.5 text-base font-bold text-foreground">
                 <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -170,7 +170,7 @@ export default function ContactPage() {
                   </h1>
                 </div>
                 <p className="text-[15px] leading-8 text-muted-foreground">
-                  برای ارتباط با تیم پشتیبانی «بازار ضایعات»، از طریق فرم زیر پیام خود را ارسال کنید
+                  برای ارتباط با تیم پشتیبانی «ضایعات بار»، از طریق فرم زیر پیام خود را ارسال کنید
                   یا مستقیماً با شماره تلفن ما تماس بگیرید.
                 </p>
               </div>

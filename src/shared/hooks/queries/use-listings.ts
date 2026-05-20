@@ -7,7 +7,7 @@ import type {
   ListingType,
   UpdateListingFormDataPayload,
 } from '@/types';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 export const useClientCategories = () => {
   return useQuery({
@@ -127,6 +127,35 @@ export const useMyListings = (filters?: UseMyListingsFilters) => {
       filters?.sortOrder ?? '',
     ],
     queryFn: () => ListingService.getMyListings(filters),
+  });
+};
+
+/** اندازهٔ هر صفحه برای `useMyListingsInfinite` — هم‌تراز با کاتالوگ عمومی */
+export const MY_LISTINGS_INFINITE_PAGE_SIZE = 18;
+
+export const useMyListingsInfinite = (filters: UseMyListingsFilters | undefined) => {
+  return useInfiniteQuery({
+    queryKey: [
+      QUERY_KEYS.MY_LISTINGS,
+      'infinite',
+      filters?.type ?? 'all',
+      filters?.status ?? 'all',
+      filters?.expired === undefined ? 'e:u' : filters.expired ? 'e:1' : 'e:0',
+      filters?.isActive === undefined ? 'a:u' : filters.isActive ? 'a:1' : 'a:0',
+      filters?.title?.trim() ?? '',
+      filters?.categoryId?.trim() ?? '',
+      filters?.sortBy?.trim() ?? '',
+      filters?.sortOrder ?? '',
+    ],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      ListingService.getMyListings({
+        ...filters,
+        page: typeof pageParam === 'number' ? pageParam : 1,
+        limit: MY_LISTINGS_INFINITE_PAGE_SIZE,
+      }),
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length >= MY_LISTINGS_INFINITE_PAGE_SIZE ? allPages.length + 1 : undefined,
   });
 };
 

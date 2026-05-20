@@ -7,6 +7,7 @@ import {
   type BlogCatalogQuery,
   type BlogCatalogSort,
   blogCatalogFilterHref,
+  blogCatalogQueryStableKey,
   mergeBlogCatalogQuery,
 } from '@/features/blog-catalog/lib/blog-catalog-query';
 import {
@@ -15,6 +16,7 @@ import {
   BrowsePageShell,
   BrowseResultsToolbar,
 } from '@/features/browse-layout';
+import { useScrollCatalogResultsToTop } from '@/features/browse-layout/hooks/use-scroll-catalog-results-to-top';
 import type { PublicBlogPost, PublicBlogPostsMeta } from '@/lib/public-blog-fetch';
 import { AppliedFilterChips } from '@/shared/components/common/applied-filter-chips';
 import {
@@ -46,6 +48,8 @@ export function BlogCatalogClient({ posts, meta, query, filters }: Props) {
   const desktopResultsScrollRef = useRef<HTMLDivElement>(null);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const fetchQuery = useMemo(() => mergeBlogCatalogQuery(query, {}), [query]);
+  const catalogResultsKey = useMemo(() => blogCatalogQueryStableKey(fetchQuery), [fetchQuery]);
+  useScrollCatalogResultsToTop(catalogResultsKey, mobileResultsScrollRef, desktopResultsScrollRef);
 
   const sortSelectValue = useMemo(
     () => BLOG_SORT_OPTIONS.find((o) => o.value === query.sort) ?? BLOG_SORT_OPTIONS[0],
@@ -99,7 +103,7 @@ export function BlogCatalogClient({ posts, meta, query, filters }: Props) {
           </BrowseResultsToolbar>
           <div
             ref={mobileResultsScrollRef}
-            className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] [-webkit-overflow-scrolling:touch]"
+            className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] [-webkit-overflow-scrolling:touch]"
           >
             <BlogInfiniteScroll
               initialPosts={posts}

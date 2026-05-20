@@ -7,6 +7,8 @@ type ListingDetailHeaderProps = {
   typeLabel: string;
   typeVariant: 'sale' | 'buy';
   relativeTime: string;
+  statusLabel?: string;
+  statusClassName?: string;
 };
 
 export function ListingDetailHeader({
@@ -14,6 +16,8 @@ export function ListingDetailHeader({
   typeLabel,
   typeVariant,
   relativeTime,
+  statusLabel,
+  statusClassName,
 }: ListingDetailHeaderProps) {
   return (
     <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -34,6 +38,13 @@ export function ListingDetailHeader({
             <Clock className="size-3.5 shrink-0" aria-hidden />
             {relativeTime}
           </span>
+          {statusLabel ? (
+            <span
+              className={`inline-flex items-center whitespace-nowrap rounded-full px-3 py-1.5 text-[12px] font-bold ${statusClassName ?? 'bg-muted text-muted-foreground'}`}
+            >
+              {statusLabel}
+            </span>
+          ) : null}
         </div>
       </div>
       <ListingDetailShareButton title={title} />

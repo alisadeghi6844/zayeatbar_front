@@ -1,30 +1,18 @@
 import { ROUTES } from '@/constants';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
-import {
-  Award,
-  ChevronLeft,
-  FileText,
-  Globe,
-  Headphones,
-  List,
-  Phone,
-  ShieldCheck,
-  Target,
-  Users,
-} from 'lucide-react';
+import { Award, ChevronLeft, FileText, Globe, Headphones, List, Phone } from 'lucide-react';
 import Link from 'next/link';
 
 const ABOUT_SECTIONS = [
   {
     id: 'section-1',
-    title: 'درباره «بازار ضایعات»',
+    title: 'درباره «ضایعات بار»',
     content: (
       <>
         <p>
-          «بازار ضایعات» یک پلتفرم آنلاین برای خرید و فروش ضایعات و مواد بازیافتی است. ما با هدف
-          ایجاد بازاری شفاف، سریع و امن برای فعالان حوزه بازیافت و صنعت، این پلتفرم را راه‌اندازی
-          کرده‌ایم.
+          «ضایعات بار» یک پلتفرم آنلاین برای خرید و فروش ضایعات و مواد بازیافتی است. ما با هدف ایجاد
+          بازاری شفاف، سریع و امن برای فعالان حوزه بازیافت و صنعت، این پلتفرم را راه‌اندازی کرده‌ایم.
         </p>
         <p>
           از سال ۱۴۰۳ فعالیت خود را آغاز کرده‌ایم و تاکنون هزاران معامله موفق از طریق پلتفرم ما انجام
@@ -81,7 +69,7 @@ const ABOUT_SECTIONS = [
     content: (
       <>
         <p>
-          تیم «بازار ضایعات» متشکل از افرادی با تجربه در حوزه‌های فناوری اطلاعات، بازاریابی دیجیتال و
+          تیم «ضایعات بار» متشکل از افرادی با تجربه در حوزه‌های فناوری اطلاعات، بازاریابی دیجیتال و
           صنعت بازیافت است. ما با تکیه بر دانش فنی و شناخت عمیق از نیازهای بازار، تلاش می‌کنیم بهترین
           راه‌حل‌ها را برای کاربران خود ارائه دهیم.
         </p>
@@ -114,7 +102,7 @@ export default function AboutPage() {
           </div>
           <div className="flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-[13px] font-semibold text-primary">
             <Globe className="h-4 w-4" />
-            آشنایی با «بازار ضایعات»
+            آشنایی با «ضایعات بار»
           </div>
         </div>
 
@@ -148,7 +136,7 @@ export default function AboutPage() {
                 نیاز به راهنمایی دارید؟
               </div>
               <p className="mb-4 text-[13px] leading-relaxed text-muted-foreground">
-                تیم پشتیبانی «بازار ضایعات» آماده پاسخ‌گویی به سوالات شماست.
+                تیم پشتیبانی «ضایعات بار» آماده پاسخ‌گویی به سوالات شماست.
               </p>
               <div className="flex flex-col gap-2.5">
                 <Button asChild className="h-10 gap-2 text-sm font-semibold">
@@ -182,8 +170,8 @@ export default function AboutPage() {
                   </h1>
                 </div>
                 <p className="text-[14px] leading-7 text-muted-foreground sm:text-[15px] sm:leading-8">
-                  «بازار ضایعات» پلتفرم آنلاین خرید و فروش ضایعات و مواد بازیافتی. با ما، معاملات
-                  امن و شفاف را تجربه کنید.
+                  «ضایعات بار» پلتفرم آنلاین خرید و فروش ضایعات و مواد بازیافتی. با ما، معاملات امن
+                  و شفاف را تجربه کنید.
                 </p>
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {STATS.map((stat) => (

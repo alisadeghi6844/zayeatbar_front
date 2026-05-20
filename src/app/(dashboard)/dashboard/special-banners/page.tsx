@@ -7,19 +7,13 @@ import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from '@/ui/modal';
 import { cn } from '@/utils';
+import { formatFaDateInIran, parseApiDate } from '@/utils';
 import { AlertCircle, Calendar, ImagePlus } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 function toPersianDate(value?: string | null) {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return new Intl.DateTimeFormat('fa-IR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
+  return formatFaDateInIran(value, '—');
 }
 
 function statusMeta(status: 'PENDING' | 'APPROVED' | 'REJECTED') {
@@ -50,8 +44,8 @@ export default function DashboardSpecialBannersPage() {
 
   const sorted = useMemo(() => {
     return [...(items ?? [])].sort((a, b) => {
-      const at = a.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const bt = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      const at = a.createdAt ? (parseApiDate(a.createdAt)?.getTime() ?? 0) : 0;
+      const bt = b.createdAt ? (parseApiDate(b.createdAt)?.getTime() ?? 0) : 0;
       return bt - at;
     });
   }, [items]);

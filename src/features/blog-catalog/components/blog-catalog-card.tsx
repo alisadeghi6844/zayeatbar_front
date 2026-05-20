@@ -1,14 +1,13 @@
 import { ROUTES } from '@/constants';
 import { type PublicBlogPost, toAbsolutePublicPath } from '@/lib/public-blog-fetch';
+import { formatFaDateInIran } from '@/utils';
 import { Calendar, User } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
 function formatPublishedDate(iso: string | null): string {
-  if (!iso) return 'تاریخ نامشخص';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'تاریخ نامشخص';
-  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
+  const out = formatFaDateInIran(iso, '');
+  return out || 'تاریخ نامشخص';
 }
 
 export function BlogCatalogCard({ post }: { post: PublicBlogPost }) {

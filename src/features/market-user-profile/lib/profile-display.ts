@@ -1,4 +1,5 @@
 import type { PublicMarketUserProfile } from '@/lib/public-market-users-fetch';
+import { formatFaMonthYearInIran } from '@/utils';
 
 export function marketProfileDisplayName(user: PublicMarketUserProfile): string {
   const companyName = user.companyName?.trim();
@@ -58,8 +59,5 @@ export function marketProfileLocationLine(user: PublicMarketUserProfile): string
 }
 
 export function formatMarketUserJoinMonthYear(createdAt?: string): string {
-  if (!createdAt?.trim()) return '—';
-  const d = new Date(createdAt);
-  if (Number.isNaN(d.getTime())) return '—';
-  return new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long' }).format(d);
+  return formatFaMonthYearInIran(createdAt, '—');
 }

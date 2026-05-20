@@ -16,7 +16,7 @@ import type {
 } from '@/lib/public-market-users-fetch';
 import { UserCatalogService } from '@/services';
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useEffect, useMemo, useRef } from 'react';
 
 type Props = {
   side: MarketUserSide;
@@ -24,6 +24,7 @@ type Props = {
   initialMeta: PublicMarketUsersMeta;
   query: MarketUsersCatalogQuery;
   fetchQuery: MarketUsersCatalogQuery;
+  intersectionRootRef?: RefObject<HTMLDivElement>;
 };
 
 function flattenPages(pages: Array<{ users: PublicMarketUser[] }> | undefined): PublicMarketUser[] {
@@ -48,6 +49,7 @@ export function MarketUsersInfiniteScroll({
   initialMeta,
   query,
   fetchQuery,
+  intersectionRootRef,
 }: Props) {
   const stableFetchKey = useMemo(() => marketUsersCatalogQueryStableKey(fetchQuery), [fetchQuery]);
   const syncWithSsr = useMemo(
@@ -82,7 +84,12 @@ export function MarketUsersInfiniteScroll({
     refetchOnWindowFocus: false,
   });
 
-  const users = useMemo(() => flattenPages(infinite.data?.pages), [infinite.data?.pages]);
+  const users = useMemo(() => {
+    const flattened = flattenPages(infinite.data?.pages);
+    if (flattened.length > 0) return flattened;
+    if (syncWithSsr) return initialUsers;
+    return [];
+  }, [infinite.data?.pages, syncWithSsr, initialUsers]);
   const fetchNext = infinite.fetchNextPage;
   const hasNext = infinite.hasNextPage;
   const fetchingNext = infinite.isFetchingNextPage;
@@ -90,6 +97,7 @@ export function MarketUsersInfiniteScroll({
   useEffect(() => {
     const node = sentinelRef.current;
     if (!node) return;
+    const root = intersectionRootRef?.current ?? null;
     const observer = new IntersectionObserver(
       (entries) => {
         const hit = entries.some((entry) => entry.isIntersecting);
@@ -97,11 +105,11 @@ export function MarketUsersInfiniteScroll({
           void fetchNext();
         }
       },
-      { root: null, rootMargin: '280px 0px 0px 0px', threshold: 0 }
+      { root, rootMargin: '280px 0px 0px 0px', threshold: 0 }
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [fetchNext, hasNext, fetchingNext]);
+  }, [fetchNext, hasNext, fetchingNext, intersectionRootRef]);
 
   return (
     <>

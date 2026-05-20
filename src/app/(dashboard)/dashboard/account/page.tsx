@@ -7,10 +7,11 @@ import { PublicMobileBottomNav } from '@/features/layout/components/public-mobil
 import { useLogout } from '@/hooks';
 import {
   SidebarFooterCopyright,
+  SidebarFooterEnamad,
   SidebarFooterLegalLinks,
 } from '@/shared/components/common/sidebar-footer-legal-links';
 import type { ListingType } from '@/types';
-import { LogOut, UserCheck, Users } from 'lucide-react';
+import { Calculator, LogOut, UserCheck, Users } from 'lucide-react';
 import Link from 'next/link';
 
 export default function DashboardAccountPage() {
@@ -26,11 +27,17 @@ export default function DashboardAccountPage() {
   const mobileExtraLinks = [
     { id: 'buyers', label: 'خریداران', href: ROUTES.BUYERS, icon: Users },
     { id: 'sellers', label: 'فروشندگان', href: ROUTES.SELLERS, icon: UserCheck },
+    {
+      id: 'scrap-calculator',
+      label: 'محاسبه قیمت ضایعات',
+      href: ROUTES.SCRAP_PRICE_CALCULATOR,
+      icon: Calculator,
+    },
   ] as const;
 
   return (
     <>
-      <div className="space-y-3 pb-24 md:hidden">
+      <div className="space-y-3 pb-24 pt-[20px] md:hidden">
         <section className="px-0">
           <div className="space-y-4">
             {mobileSections.map((section) => (
@@ -40,7 +47,7 @@ export default function DashboardAccountPage() {
                     {section.title}
                   </p>
                 ) : null}
-                <div>
+                <div className="flex flex-col gap-[6px]">
                   {section.items.map((item) => (
                     <Link
                       key={item.id}
@@ -63,7 +70,7 @@ export default function DashboardAccountPage() {
             ))}
             <div className="space-y-2">
               <p className="px-2 text-[13px] font-extrabold text-muted-foreground">بازار</p>
-              <div>
+              <div className="flex flex-col gap-[6px]">
                 {mobileExtraLinks.map((item) => (
                   <Link
                     key={item.id}
@@ -77,7 +84,7 @@ export default function DashboardAccountPage() {
                 ))}
               </div>
             </div>
-            <div>
+            <div className="mt-[6px]">
               <button
                 type="button"
                 onClick={() => logout()}
@@ -85,13 +92,13 @@ export default function DashboardAccountPage() {
               >
                 <LogOut className="size-4 shrink-0" aria-hidden />
                 خروج
-                <span className="pointer-events-none absolute inset-x-0 bottom-0 border-b border-destructive/35" />
               </button>
             </div>
           </div>
         </section>
         <section className="px-0 pt-1">
           <SidebarFooterLegalLinks className="px-1" />
+          <SidebarFooterEnamad className="mt-3 px-2" />
           <SidebarFooterCopyright className="mx-1 mt-1.5" />
         </section>
         <PublicMobileBottomNav />

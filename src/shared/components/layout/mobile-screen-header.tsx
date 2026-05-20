@@ -1,10 +1,26 @@
 'use client';
 
+import { ROUTES } from '@/constants';
 import { Button } from '@/ui/button';
 import { cn } from '@/utils';
 import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+
+function navigateBackOrHome(router: ReturnType<typeof useRouter>, onBack?: () => void) {
+  if (onBack) {
+    onBack();
+    return;
+  }
+
+  const historyIdx = (window.history.state as { idx?: number } | null)?.idx;
+  if (typeof historyIdx === 'number' && historyIdx > 0) {
+    router.back();
+    return;
+  }
+
+  router.push(ROUTES.HOME);
+}
 
 /** نوار بالای موبایل یکسان برای آگهی، پروفایل، داشبورد و … */
 export const mobileScreenHeaderBarClassName =
@@ -27,12 +43,12 @@ export function MobileScreenBackButton({
     <Button
       type="button"
       variant="outline"
-      size="icon-sm"
-      className={cn('shrink-0', className)}
+      size="icon"
+      className={cn('shrink-0 [&_svg]:!size-5', className)}
       aria-label={ariaLabel}
-      onClick={() => (onBack ? onBack() : router.back())}
+      onClick={() => navigateBackOrHome(router, onBack)}
     >
-      <ArrowRight className="size-4" aria-hidden />
+      <ArrowRight className="size-5" aria-hidden />
     </Button>
   );
 }

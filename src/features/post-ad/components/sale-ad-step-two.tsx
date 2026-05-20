@@ -33,8 +33,8 @@ function SectionTitle({ children, first = false }: { children: React.ReactNode; 
   return (
     <h3
       className={cn(
-        'mb-5 border-b border-border pb-3 text-lg font-bold text-foreground',
-        first ? 'mt-0' : 'mt-8'
+        'mb-5 border-b border-border pb-3 text-lg font-bold text-foreground max-md:mb-5',
+        first ? 'mt-0' : 'mt-8 max-md:mt-8'
       )}
     >
       {children}
@@ -208,9 +208,9 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
       {hasDynamicAttributes ? (
         <>
           <SectionTitle first>ویژگی‌های تکمیلی</SectionTitle>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 max-md:gap-8 md:grid-cols-2">
             {categoryAttributes.map((field) => (
-              <div key={field.id} className="space-y-3">
+              <div key={field.id} className="space-y-3 max-md:space-y-4">
                 <p className="text-[15px] font-semibold text-foreground">
                   {field.name}
                   {field.isRequired ? <span className="mr-1 text-destructive">*</span> : null}
@@ -236,10 +236,10 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
         </>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="space-y-3 md:col-span-2">
-          <div className="grid grid-cols-12 gap-3 max-sm:grid-cols-1">
-            <div className="col-span-6 space-y-2 max-sm:col-span-1">
+      <div className="mt-6 grid grid-cols-1 gap-6 max-md:mt-8 max-md:gap-8 md:grid-cols-2">
+        <div className="space-y-3 max-md:space-y-5 md:col-span-2">
+          <div className="grid grid-cols-12 gap-3 max-md:gap-5 max-sm:grid-cols-1">
+            <div className="col-span-6 space-y-2 max-md:space-y-4 max-sm:col-span-1">
               <p className="text-[15px] font-semibold text-foreground">
                 {listingAdQuantityLabel(listingType)}{' '}
                 <span className="mr-1 text-destructive">*</span>
@@ -259,7 +259,7 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
                 }}
               />
             </div>
-            <div className="col-span-6 space-y-2 max-sm:col-span-1">
+            <div className="col-span-6 space-y-2 max-md:space-y-4 max-sm:col-span-1">
               <p className="text-[15px] font-semibold text-foreground">
                 واحد <span className="mr-1 text-destructive">*</span>
               </p>
@@ -284,7 +284,7 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
       </div>
 
       <SectionTitle>توضیحات آگهی</SectionTitle>
-      <div className="space-y-3">
+      <div className="space-y-3 max-md:space-y-5">
         <label htmlFor="ad-description" className="text-[15px] font-semibold text-foreground">
           شرح کامل آگهی <span className="mr-1 text-destructive">*</span>
         </label>
@@ -309,6 +309,7 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
 
       <SectionTitle>موقعیت آگهی</SectionTitle>
       <ProvinceCitySelect
+        className="max-md:gap-8"
         province={province}
         city={city}
         onProvinceChange={(value) => {
@@ -326,7 +327,7 @@ export function SaleAdStepTwo({ onNext, onPrevious }: SaleAdStepTwoProps) {
         cityError={errors.city ? String(errors.city.message) : undefined}
       />
 
-      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 max-md:mt-12 max-md:gap-4 max-md:pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Button
           type="button"
           variant="outline"

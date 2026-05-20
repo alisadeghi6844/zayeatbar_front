@@ -40,9 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = post.seoTitle?.trim() || post.title;
   const description =
-    post.seoDescription?.trim() ||
-    post.excerpt?.trim() ||
-    'مشاهده جزئیات مقاله در مجله بازار ضایعات';
+    post.seoDescription?.trim() || post.excerpt?.trim() || 'مشاهده جزئیات مقاله در مجله ضایعات بار';
   const image = toAbsolutePublicPath(post.coverImageFile?.publicPath) ?? '/images/images.jpg';
   const siteUrl = await resolveSiteUrl();
   const canonicalPath = `${ROUTES.BLOG}/${post.id}`;

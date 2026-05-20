@@ -10,11 +10,13 @@ import {
   BrowsePageShell,
   BrowseResultsToolbar,
 } from '@/features/browse-layout';
+import { useScrollCatalogResultsToTop } from '@/features/browse-layout/hooks/use-scroll-catalog-results-to-top';
 import { catalogFilterHref } from '@/features/browse-layout/lib/catalog-filter-url';
 import {
   CATALOG_LISTING_SORT_OPTIONS,
   type CatalogListingSort,
   type CatalogQuery,
+  catalogQueryStableKey,
   mergeCatalogQuery,
 } from '@/features/browse-layout/lib/catalog-query';
 import { buildListingsAppliedFilterChips } from '@/features/browse-layout/listings-applied-filter-chips';
@@ -26,6 +28,7 @@ import {
   HorizontalChipsSliderSlide,
 } from '@/shared/components/common/horizontal-chips-slider';
 import { MinimalSortSelect } from '@/shared/components/common/minimal-sort-select';
+import { CatalogCategoryFilterModal } from '@/shared/components/layout';
 import { useClientCategories } from '@/shared/hooks/queries/use-listings';
 import { Button } from '@/shared/ui/button';
 import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from '@/shared/ui/modal';
@@ -97,6 +100,8 @@ export function ListingsCatalogClient({
     refetch,
   } = useClientCategories();
   const fetchQuery = useMemo(() => mergeCatalogQuery(query, {}), [query]);
+  const catalogResultsKey = useMemo(() => catalogQueryStableKey(fetchQuery), [fetchQuery]);
+  useScrollCatalogResultsToTop(catalogResultsKey, mobileResultsScrollRef, desktopResultsScrollRef);
   const mobileChips = useMemo(
     () => buildListingsAppliedFilterChips(query, { includeSort: false }),
     [query]
@@ -198,6 +203,24 @@ export function ListingsCatalogClient({
                       <span>فیلتر</span>
                     </button>
                   </HorizontalChipsSliderSlide>
+                  {mobileChips.map((chip) => (
+                    <HorizontalChipsSliderSlide key={chip.id}>
+                      <span className="inline-flex h-10 items-center gap-1 rounded-full border border-border/85 bg-muted/45 py-0 pe-0.5 ps-2.5 text-[13px] font-semibold text-foreground shadow-sm">
+                        <span className="max-w-[min(240px,58vw)] truncate">{chip.label}</span>
+                        <Link
+                          href={chip.href}
+                          className={cn(
+                            'flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors',
+                            'hover:bg-destructive/10 hover:text-destructive',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                          )}
+                          aria-label={chip.ariaRemove}
+                        >
+                          <X className="size-4" aria-hidden />
+                        </Link>
+                      </span>
+                    </HorizontalChipsSliderSlide>
+                  ))}
                   <HorizontalChipsSliderSlide key="category-entry">
                     <button
                       type="button"
@@ -224,31 +247,13 @@ export function ListingsCatalogClient({
                       <span>شهر/استان</span>
                     </button>
                   </HorizontalChipsSliderSlide>
-                  {mobileChips.map((chip) => (
-                    <HorizontalChipsSliderSlide key={chip.id}>
-                      <span className="inline-flex h-10 items-center gap-1 rounded-full border border-border/85 bg-muted/45 py-0 pe-0.5 ps-2.5 text-[13px] font-semibold text-foreground shadow-sm">
-                        <span className="max-w-[min(240px,58vw)] truncate">{chip.label}</span>
-                        <Link
-                          href={chip.href}
-                          className={cn(
-                            'flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors',
-                            'hover:bg-destructive/10 hover:text-destructive',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                          )}
-                          aria-label={chip.ariaRemove}
-                        >
-                          <X className="size-4" aria-hidden />
-                        </Link>
-                      </span>
-                    </HorizontalChipsSliderSlide>
-                  ))}
                 </HorizontalChipsSlider>
               </section>
             </div>
           </BrowseResultsToolbar>
           <div
             ref={mobileResultsScrollRef}
-            className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] [-webkit-overflow-scrolling:touch]"
+            className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] [-webkit-overflow-scrolling:touch]"
           >
             <ListingsInfiniteScroll
               initialListings={listings}
@@ -300,51 +305,42 @@ export function ListingsCatalogClient({
         open={isMobileFiltersOpen}
         onClose={() => setIsMobileFiltersOpen(false)}
       />
-      <Modal open={isMobileCategoryOpen} onOpenChange={setIsMobileCategoryOpen}>
-        <ModalContent
-          className="max-h-[90vh] overflow-hidden p-0"
-          showCloseButton
-          aria-describedby={undefined}
-        >
-          <ModalHeader className="border-b border-border px-4 py-3">
-            <ModalTitle className="text-base">انتخاب دسته‌بندی</ModalTitle>
-          </ModalHeader>
-          <div className="max-h-[calc(90vh-64px)] overflow-y-auto p-4">
-            {isLoadingCategories ? (
-              <BrowseFilterCategoryTreeSkeleton rows={9} compact />
-            ) : isCategoriesError ? (
-              <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-center text-[13px] text-destructive">
-                بارگذاری دسته‌ها ناموفق بود.
-                <button
-                  type="button"
-                  className="mt-2 w-full rounded-md border border-border bg-background py-2 text-[13px] font-semibold text-foreground"
-                  onClick={() => refetch()}
-                >
-                  تلاش مجدد
-                </button>
-              </div>
-            ) : (
-              <BrowseFilterCategoryTree
-                compact
-                categories={categories}
-                selectedCategoryId={query.categoryId}
-                onSelectCategory={(cat) => {
-                  router.push(
-                    catalogFilterHref(query, { categoryId: cat.id, categoryName: cat.name })
-                  );
-                  setIsMobileCategoryOpen(false);
-                }}
-                onClearCategory={() => {
-                  router.push(
-                    catalogFilterHref(query, { categoryId: undefined, categoryName: undefined })
-                  );
-                  setIsMobileCategoryOpen(false);
-                }}
-              />
-            )}
+      <CatalogCategoryFilterModal
+        open={isMobileCategoryOpen}
+        onOpenChange={setIsMobileCategoryOpen}
+      >
+        {isLoadingCategories ? (
+          <BrowseFilterCategoryTreeSkeleton rows={9} compact fillHeight />
+        ) : isCategoriesError ? (
+          <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-center text-[13px] text-destructive">
+            بارگذاری دسته‌ها ناموفق بود.
+            <button
+              type="button"
+              className="mt-2 w-full rounded-md border border-border bg-background py-2 text-[13px] font-semibold text-foreground"
+              onClick={() => refetch()}
+            >
+              تلاش مجدد
+            </button>
           </div>
-        </ModalContent>
-      </Modal>
+        ) : (
+          <BrowseFilterCategoryTree
+            compact
+            fillHeight
+            categories={categories}
+            selectedCategoryId={query.categoryId}
+            onSelectCategory={(cat) => {
+              router.push(catalogFilterHref(query, { categoryId: cat.id, categoryName: cat.name }));
+              setIsMobileCategoryOpen(false);
+            }}
+            onClearCategory={() => {
+              router.push(
+                catalogFilterHref(query, { categoryId: undefined, categoryName: undefined })
+              );
+              setIsMobileCategoryOpen(false);
+            }}
+          />
+        )}
+      </CatalogCategoryFilterModal>
       <Modal open={isMobileLocationOpen} onOpenChange={setIsMobileLocationOpen}>
         <ModalContent
           className="max-h-[82vh] overflow-hidden p-0 max-md:max-h-[78vh]"

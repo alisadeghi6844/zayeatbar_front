@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { ROUTES } from '@/constants';
+import { PriceRangeCell } from '@/features/prices/lib/price-range-display';
+import Link from 'next/link';
 
 type PriceRow = {
   key: string;
@@ -13,146 +15,86 @@ type PriceRow = {
 
 type ScrapPricesTableProps = {
   rows: PriceRow[];
+  categoryId: string;
 };
 
-const MOBILE_ROWS_VISIBLE = 8;
-const AUTO_SCROLL_INTERVAL_MS = 3000;
-const LG_MEDIA_QUERY = '(max-width: 1023px)';
+const MOBILE_ROWS_VISIBLE = 6;
 
-function formatPriceValue(value: number): string {
-  return Math.round(value).toLocaleString('fa-IR');
-}
-
-function PriceRangeCell({ min, max }: { min: number | null; max: number | null }) {
-  const minValue = min === null ? 0 : Math.round(min);
-  const maxValue = max === null ? 0 : Math.round(max);
-  const hasMin = minValue > 0;
-  const hasMax = maxValue > 0;
-
-  if (!hasMin && !hasMax) {
-    return <span className="text-xs text-muted-foreground max-sm:text-[10px]">نامشخص</span>;
-  }
-
-  if (!hasMin && hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground max-sm:px-1.5 max-sm:py-0.5 max-sm:text-[10px]">
-        {formatPriceValue(maxValue)} تومان
-      </span>
-    );
-
-  if (hasMin && !hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground max-sm:px-1.5 max-sm:py-0.5 max-sm:text-[10px]">
-        {formatPriceValue(minValue)} تومان
-      </span>
-    );
+export function ScrapPricesTable({ rows, categoryId }: ScrapPricesTableProps) {
+  const categoryPricesHref = ROUTES.PRICES_BY_CATEGORY(categoryId);
 
   return (
-    <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground max-sm:px-1.5 max-sm:py-0.5 max-sm:text-[10px]">
-      {formatPriceValue(minValue)} تا {formatPriceValue(maxValue)} تومان
-    </span>
-  );
-}
-
-export function ScrapPricesTable({ rows }: ScrapPricesTableProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
-  const [mobileHeight, setMobileHeight] = useState<number | null>(null);
-
-  const shouldAutoScroll = useMemo(
-    () => isMobileOrTablet && rows.length > MOBILE_ROWS_VISIBLE,
-    [isMobileOrTablet, rows.length]
-  );
-
-  useEffect(() => {
-    const media = window.matchMedia(LG_MEDIA_QUERY);
-    const onMediaChange = (event: MediaQueryListEvent) => {
-      setIsMobileOrTablet(event.matches);
-    };
-
-    setIsMobileOrTablet(media.matches);
-    media.addEventListener('change', onMediaChange);
-    return () => media.removeEventListener('change', onMediaChange);
-  }, []);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    if (!isMobileOrTablet) {
-      setMobileHeight(null);
-      return;
-    }
-
-    const firstRow = container.querySelector('tbody tr') as HTMLTableRowElement | null;
-    const tableHead = container.querySelector('thead') as HTMLTableSectionElement | null;
-    if (!firstRow || !tableHead) return;
-
-    const nextHeight = tableHead.offsetHeight + firstRow.offsetHeight * MOBILE_ROWS_VISIBLE;
-    setMobileHeight(nextHeight);
-  }, [isMobileOrTablet]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    if (!shouldAutoScroll) {
-      container.scrollTop = 0;
-      return;
-    }
-
-    const interval = window.setInterval(() => {
-      const firstRow = container.querySelector('tbody tr') as HTMLTableRowElement | null;
-      if (!firstRow) return;
-
-      const rowHeight = firstRow.offsetHeight;
-      if (rowHeight === 0) return;
-
-      const maxScrollTop = container.scrollHeight - container.clientHeight;
-      const nextScrollTop = container.scrollTop + rowHeight;
-      const targetScrollTop = nextScrollTop >= maxScrollTop ? 0 : nextScrollTop;
-      container.scrollTo({
-        top: targetScrollTop,
-        behavior: 'smooth',
-      });
-    }, AUTO_SCROLL_INTERVAL_MS);
-
-    return () => window.clearInterval(interval);
-  }, [shouldAutoScroll]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="h-[60vh] overflow-x-auto overflow-y-auto bg-card [scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground)/0.35)_transparent] [&::-webkit-scrollbar]:h-1 [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/35 [&::-webkit-scrollbar-track]:bg-transparent lg:overflow-y-auto max-lg:overflow-y-hidden max-lg:scroll-smooth max-sm:h-[52vh]"
-      style={isMobileOrTablet && mobileHeight ? { height: `${mobileHeight}px` } : undefined}
-    >
-      <table className="w-full min-w-[340px] text-right max-sm:min-w-[300px]">
-        <thead className="sticky top-0 z-10 border-b border-border/60 bg-secondary/55 text-[13px] text-muted-foreground backdrop-blur max-sm:text-[11px]">
-          <tr>
-            <th className="px-3 py-2.5 font-bold max-sm:px-2 max-sm:py-2">نام محصول</th>
-            <th className="px-3 py-2.5 font-bold max-sm:px-2 max-sm:py-2">عمده</th>
-            <th className="px-3 py-2.5 font-bold max-sm:px-2 max-sm:py-2">خرده</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr
-              key={row.key}
-              className="border-t border-border/70 even:bg-secondary/15 hover:bg-orange-500/5"
-            >
-              <td className="px-3 py-3 text-[14px] font-bold leading-6 text-orange-600 max-sm:px-2 max-sm:py-2 max-sm:text-[12px] max-sm:leading-5">
-                {row.productName}
-              </td>
-              <td className="px-3 py-3 text-[13px] text-foreground max-sm:px-2 max-sm:py-2 max-sm:text-[11px]">
-                <PriceRangeCell min={row.wholesaleMin} max={row.wholesaleMax} />
-              </td>
-              <td className="px-3 py-3 text-[13px] text-foreground max-sm:px-2 max-sm:py-2 max-sm:text-[11px]">
-                <PriceRangeCell min={row.retailMin} max={row.retailMax} />
-              </td>
+    <>
+      <div className="overflow-x-auto bg-card min-[998px]:h-[60vh] min-[998px]:overflow-y-auto min-[998px]:[scrollbar-width:thin] min-[998px]:[scrollbar-color:hsl(var(--muted-foreground)/0.35)_transparent] min-[998px]:[&::-webkit-scrollbar]:h-1 min-[998px]:[&::-webkit-scrollbar]:w-1 min-[998px]:[&::-webkit-scrollbar-thumb]:rounded-full min-[998px]:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/35 min-[998px]:[&::-webkit-scrollbar-track]:bg-transparent">
+        <table className="w-full min-w-[340px] text-right max-sm:min-w-[280px]">
+          <thead className="sticky top-0 z-10 border-b border-border/60 bg-secondary/55 text-[13px] text-muted-foreground backdrop-blur max-sm:text-[10px]">
+            <tr>
+              <th className="px-3 py-2.5 font-bold max-sm:px-1.5 max-sm:py-1.5">نام محصول</th>
+              <th className="px-3 py-2.5 font-bold max-sm:px-1.5 max-sm:py-1.5">عمده</th>
+              <th className="px-3 py-2.5 font-bold max-sm:px-1.5 max-sm:py-1.5">خرده</th>
+              <th className="hidden w-[88px] px-2 py-2.5 font-bold min-[998px]:table-cell">
+                مشاهده
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => {
+              const href = ROUTES.PRICE_DETAIL(row.key);
+              const hideOnMobile = index >= MOBILE_ROWS_VISIBLE;
+              return (
+                <tr
+                  key={row.key}
+                  className={
+                    hideOnMobile
+                      ? 'hidden border-t border-border/70 even:bg-secondary/15 min-[998px]:table-row'
+                      : 'border-t border-border/70 even:bg-secondary/15'
+                  }
+                >
+                  <td className="px-3 py-3 text-[14px] font-bold leading-6 text-orange-600 max-sm:px-1.5 max-sm:py-1.5 max-sm:text-[11px] max-sm:leading-4">
+                    <Link
+                      href={href}
+                      className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      {row.productName}
+                    </Link>
+                  </td>
+                  <td className="px-3 py-3 text-[13px] text-foreground max-sm:px-1.5 max-sm:py-1.5">
+                    <PriceRangeCell
+                      min={row.wholesaleMin}
+                      max={row.wholesaleMax}
+                      className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground max-sm:px-1.5 max-sm:py-0.5 max-sm:text-[10px] max-sm:leading-tight"
+                    />
+                  </td>
+                  <td className="px-3 py-3 text-[13px] text-foreground max-sm:px-1.5 max-sm:py-1.5">
+                    <PriceRangeCell
+                      min={row.retailMin}
+                      max={row.retailMax}
+                      className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground max-sm:px-1.5 max-sm:py-0.5 max-sm:text-[10px] max-sm:leading-tight"
+                    />
+                  </td>
+                  <td className="hidden px-2 py-3 text-center min-[998px]:table-cell">
+                    <Link
+                      href={href}
+                      className="inline-flex min-h-8 items-center justify-center rounded-md border border-primary/25 bg-primary/5 px-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    >
+                      مشاهده
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="border-t border-border/70 bg-secondary/20 px-3 py-2.5 text-center max-sm:px-2 max-sm:py-2 min-[998px]:hidden">
+        <Link
+          href={categoryPricesHref}
+          className="text-sm font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-sm:text-xs"
+        >
+          مشاهده همه
+        </Link>
+      </div>
+    </>
   );
 }

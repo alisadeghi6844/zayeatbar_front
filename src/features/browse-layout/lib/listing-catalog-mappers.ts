@@ -9,6 +9,7 @@ import type {
   ListingType,
 } from '@/types';
 import { parseListingQuantityUnit } from '@/types';
+import { formatFaDateInIran, parseApiDate } from '@/utils';
 
 function quantityUnitLabelFa(unit: ListingQuantityUnit): string {
   switch (unit) {
@@ -24,8 +25,8 @@ function quantityUnitLabelFa(unit: ListingQuantityUnit): string {
 }
 
 export function formatListingRelativeTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  const d = parseApiDate(iso);
+  if (!d) return '';
   const diffMs = Date.now() - d.getTime();
   const minutes = Math.floor(diffMs / 60000);
   if (minutes < 1) return 'همین الان';
@@ -34,7 +35,7 @@ export function formatListingRelativeTime(iso: string): string {
   if (hours < 24) return `${hours.toLocaleString('fa-IR')} ساعت پیش`;
   const days = Math.floor(hours / 24);
   if (days < 14) return `${days.toLocaleString('fa-IR')} روز پیش`;
-  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(d);
+  return formatFaDateInIran(d, '');
 }
 
 function parseListingPriceUnit(raw: Listing['priceUnit']): ListingPriceUnit | undefined {

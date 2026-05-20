@@ -11,6 +11,7 @@ import type { UpsertPricePayload } from '@/features/pricing/types';
 import { useToast } from '@/hooks';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { formatFaDateTimeInIran } from '@/utils';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function PricingCrudPage() {
@@ -82,11 +83,7 @@ export default function PricingCrudPage() {
                     {entry.oldValue} {'->'} {entry.newValue}
                   </p>
                   <p className="text-muted-foreground">
-                    {entry.changedBy} -{' '}
-                    {new Intl.DateTimeFormat('fa-IR', {
-                      dateStyle: 'medium',
-                      timeStyle: 'short',
-                    }).format(new Date(entry.changedAt))}
+                    {entry.changedBy} - {formatFaDateTimeInIran(entry.changedAt)}
                   </p>
                 </div>
               ))}

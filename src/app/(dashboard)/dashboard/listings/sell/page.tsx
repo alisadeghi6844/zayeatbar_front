@@ -2,7 +2,8 @@
 
 import { ListingsCrudTable } from '@/features/dashboard/components/listings-crud-table';
 import { ListingsStatusTabs } from '@/features/dashboard/components/listings-status-tabs';
-import { useMyListings } from '@/hooks/queries';
+import { useMyListingsInfinite } from '@/hooks/queries';
+import type { Listing } from '@/types';
 import { Card } from '@/ui/card';
 import { parseMyListingsCreatedAtSort, toggleMyListingsCreatedAtSort } from '@/utils';
 import { parseListingTab, tabToMyListingsFilters } from '@/utils/listing-tab';
@@ -68,10 +69,30 @@ export default function SellListingsPage() {
 
   const createdAtSortOrder = filters.sortBy === 'createdAt' ? (filters.sortOrder ?? 'asc') : null;
 
-  const { data: items = [], isPending } = useMyListings(filters);
+  const { data, fetchNextPage, hasNextPage, isPending, isFetchingNextPage } =
+    useMyListingsInfinite(filters);
+
+  const items = useMemo(() => {
+    const pages = data?.pages;
+    if (!pages?.length) return [];
+    const seen = new Set<string>();
+    const out: Listing[] = [];
+    for (const page of pages) {
+      for (const item of page) {
+        if (seen.has(item.id)) continue;
+        seen.add(item.id);
+        out.push(item);
+      }
+    }
+    return out;
+  }, [data?.pages]);
+
+  const loadMore = useCallback(() => {
+    void fetchNextPage();
+  }, [fetchNextPage]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-24 md:pb-0">
       <section className="rounded-2xl border border-border bg-gradient-to-b from-card to-secondary/20 p-4 shadow-[0_18px_40px_rgba(15,23,42,0.08)]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-xl font-extrabold text-foreground">آگهی‌های فروش من</h1>
@@ -87,6 +108,10 @@ export default function SellListingsPage() {
         <ListingsCrudTable
           listingType="SELL"
           items={items}
+          infiniteScroll
+          onLoadMore={loadMore}
+          hasMore={Boolean(hasNextPage)}
+          isLoadingMore={isFetchingNextPage}
           titleQuery={titleInput}
           onTitleQueryChange={setTitleInput}
           categoryId={categoryId}

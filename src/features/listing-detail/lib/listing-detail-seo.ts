@@ -7,6 +7,7 @@ import {
 } from '@/features/browse-layout/lib/listing-catalog-mappers';
 import type { Listing } from '@/types';
 import type { Metadata } from 'next';
+import { getListingCategoryBreadcrumbLabel } from './listing-category-breadcrumb';
 import { listingSortedGalleryItems } from './listing-detail-mappers';
 
 function listingTypeLabelFa(type: Listing['type']): string {
@@ -14,9 +15,10 @@ function listingTypeLabelFa(type: Listing['type']): string {
 }
 
 function buildListingKeywords(listing: Listing): string {
+  const categoryLabel = getListingCategoryBreadcrumbLabel(listing) || listing.category?.name;
   const parts = [
     listing.title,
-    listing.category?.name,
+    categoryLabel,
     listingLocationLine(listing),
     listingTypeLabelFa(listing.type),
     config.app.name.fa,
@@ -49,6 +51,8 @@ export function buildListingDetailMetadata(listing: Listing, siteUrl: string): M
     ? [{ url: ogImage, alt: listing.title, width: 1200, height: 630 }]
     : undefined;
 
+  const categoryLabel = getListingCategoryBreadcrumbLabel(listing) || listing.category?.name;
+
   return {
     title,
     description,
@@ -65,7 +69,7 @@ export function buildListingDetailMetadata(listing: Listing, siteUrl: string): M
       description,
       publishedTime: listing.publishedAt ?? listing.createdAt,
       modifiedTime: listing.updatedAt,
-      section: listing.category?.name ?? undefined,
+      section: categoryLabel ?? undefined,
       images,
     },
     twitter: {
@@ -74,7 +78,7 @@ export function buildListingDetailMetadata(listing: Listing, siteUrl: string): M
       description,
       images: ogImage ? [ogImage] : undefined,
     },
-    category: listing.category?.name,
+    category: categoryLabel,
   };
 }
 

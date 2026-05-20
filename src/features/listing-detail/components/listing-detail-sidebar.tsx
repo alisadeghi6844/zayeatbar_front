@@ -48,7 +48,7 @@ export function ListingDetailSidebar({
     : 'برای مشاهدهٔ شماره تماس و اطلاعات ثبت‌کننده، وارد حساب کاربری شوید ';
 
   return (
-    <aside className="min-w-0 space-y-6">
+    <aside className="min-w-0 space-y-6 lg:sticky lg:top-[calc(6rem+20px)] lg:self-start">
       <Card className="space-y-6 border-border p-6 shadow-[0_4px_12px_rgba(15,23,42,0.04)]">
         <div className="sidebar-company flex items-center gap-4">
           <div

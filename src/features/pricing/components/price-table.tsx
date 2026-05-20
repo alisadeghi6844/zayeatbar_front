@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/loading-skeleton';
 import type { PriceItem } from '@/features/pricing/types';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
+import { formatFaDateTimeInIran } from '@/utils';
 import { ArrowUpDown, Pencil, Trash2 } from 'lucide-react';
 import { PaginationControl } from './pagination-control';
 import { StatusBadge } from './status-badge';
@@ -105,12 +106,7 @@ export function PriceTable({
                 <td className="px-4 py-3 text-sm">
                   {new Intl.NumberFormat('fa-IR').format(item.amount)} {item.currency} / {item.unit}
                 </td>
-                <td className="px-4 py-3 text-sm">
-                  {new Intl.DateTimeFormat('fa-IR', {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  }).format(new Date(item.updatedAt))}
-                </td>
+                <td className="px-4 py-3 text-sm">{formatFaDateTimeInIran(item.updatedAt)}</td>
                 <td className="px-4 py-3 text-sm">
                   <StatusBadge status={item.status} />
                 </td>

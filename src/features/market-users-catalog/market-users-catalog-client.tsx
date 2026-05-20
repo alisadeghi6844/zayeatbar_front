@@ -6,15 +6,18 @@ import {
   BrowsePageShell,
   BrowseResultsToolbar,
 } from '@/features/browse-layout';
+import { useScrollCatalogResultsToTop } from '@/features/browse-layout/hooks/use-scroll-catalog-results-to-top';
 import type { MarketUsersCatalogQuery } from '@/features/market-users-catalog/lib/market-users-catalog-query';
 import {
   marketCatalogUserTypeLabelFa,
   marketUsersCatalogFilterHref,
+  marketUsersCatalogQueryStableKey,
   mergeMarketUsersCatalogQuery,
 } from '@/features/market-users-catalog/lib/market-users-catalog-query';
 import { MarketUsersAppliedFilterChips } from '@/features/market-users-catalog/market-users-applied-filter-chips';
 import { MarketUsersCatalogFilters } from '@/features/market-users-catalog/market-users-catalog-filters';
 import { MarketUsersInfiniteScroll } from '@/features/market-users-catalog/market-users-infinite-scroll';
+import { MarketUsersMobileFiltersPage } from '@/features/market-users-catalog/market-users-mobile-filters-page';
 import type {
   MarketUserSide,
   PublicMarketUser,
@@ -25,13 +28,11 @@ import {
   HorizontalChipsSliderSlide,
 } from '@/shared/components/common/horizontal-chips-slider';
 import { Button } from '@/ui/button';
-import { Input } from '@/ui/input';
-import { Modal, ModalContent, ModalFooter, ModalHeader, ModalTitle } from '@/ui/modal';
 import { cn } from '@/utils';
 import { SlidersHorizontal, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 type Props = {
   side: MarketUserSide;
@@ -44,6 +45,8 @@ const SEARCH_DEBOUNCE_MS = 1500;
 
 export function MarketUsersCatalogClient({ side, users, meta, query }: Props) {
   const router = useRouter();
+  const mobileResultsScrollRef = useRef<HTMLDivElement>(null);
+  const desktopResultsScrollRef = useRef<HTMLDivElement>(null);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
   const [searchDraft, setSearchDraft] = useState(() => query.search ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(() => query.search ?? '');
@@ -74,6 +77,11 @@ export function MarketUsersCatalogClient({ side, users, meta, query }: Props) {
     () => mergeMarketUsersCatalogQuery(query, { search: debouncedSearch.trim() || undefined }),
     [query, debouncedSearch]
   );
+  const catalogResultsKey = useMemo(
+    () => marketUsersCatalogQueryStableKey(fetchQuery),
+    [fetchQuery]
+  );
+  useScrollCatalogResultsToTop(catalogResultsKey, mobileResultsScrollRef, desktopResultsScrollRef);
   const mobileChips = useMemo(() => {
     const chips: Array<{ id: string; label: string; href: string; ariaRemove: string }> = [];
     if (query.search?.trim()) {
@@ -144,17 +152,24 @@ export function MarketUsersCatalogClient({ side, users, meta, query }: Props) {
               </section>
             </div>
           </BrowseResultsToolbar>
-          <MarketUsersInfiniteScroll
-            side={side}
-            initialUsers={users}
-            initialMeta={meta}
-            query={query}
-            fetchQuery={fetchQuery}
-          />
+          <div
+            ref={mobileResultsScrollRef}
+            className="listings-results-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] [-webkit-overflow-scrolling:touch]"
+          >
+            <MarketUsersInfiniteScroll
+              side={side}
+              initialUsers={users}
+              initialMeta={meta}
+              query={query}
+              fetchQuery={fetchQuery}
+              intersectionRootRef={mobileResultsScrollRef}
+            />
+          </div>
         </div>
         <div className="hidden min-h-0 flex-1 lg:flex">
           <BrowseListingBody
             className="min-h-0 flex-1 gap-3 lg:gap-4"
+            resultsScrollRef={desktopResultsScrollRef}
             filters={
               <MarketUsersCatalogFilters
                 side={side}
@@ -179,109 +194,20 @@ export function MarketUsersCatalogClient({ side, users, meta, query }: Props) {
               initialMeta={meta}
               query={query}
               fetchQuery={fetchQuery}
+              intersectionRootRef={desktopResultsScrollRef}
             />
           </BrowseListingBody>
         </div>
       </BrowseContainer>
-      <Modal open={isMobileFiltersOpen} onOpenChange={setIsMobileFiltersOpen}>
-        <ModalContent
-          className="max-h-[90vh] overflow-y-auto p-4 sm:p-5"
-          aria-describedby={undefined}
-          showCloseButton={false}
-        >
-          <ModalHeader className="px-0 pt-0">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setIsMobileFiltersOpen(false)}
-                className="inline-flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="بستن فیلترها"
-              >
-                <X className="size-4" aria-hidden />
-              </button>
-              <ModalTitle className="text-base">فیلتر کاربران</ModalTitle>
-              <span className="size-8" aria-hidden />
-            </div>
-          </ModalHeader>
-          <div className="space-y-5">
-            <section>
-              <p className="mb-2 text-xs font-bold text-muted-foreground">جستجو</p>
-              <Input
-                value={searchDraft}
-                onChange={(e) => setSearchDraft(e.target.value)}
-                placeholder="نام، نام خانوادگی یا شرکت"
-                className="h-10 text-[13px]"
-              />
-              <Button type="button" className="mt-2 w-full" onClick={applySearchFromModal}>
-                اعمال
-              </Button>
-            </section>
-            <section>
-              <p className="mb-2 text-xs font-bold text-muted-foreground">نوع کاربر</p>
-              <div className="grid grid-cols-1 gap-2">
-                <Button
-                  type="button"
-                  variant={!query.userType ? 'default' : 'outline'}
-                  className="justify-start"
-                  onClick={() => {
-                    router.push(
-                      marketUsersCatalogFilterHref(side, query, { userType: undefined, page: 1 })
-                    );
-                    setIsMobileFiltersOpen(false);
-                  }}
-                >
-                  همه
-                </Button>
-                <Button
-                  type="button"
-                  variant={query.userType === 'INDIVIDUAL' ? 'default' : 'outline'}
-                  className="justify-start"
-                  onClick={() => {
-                    router.push(
-                      marketUsersCatalogFilterHref(side, query, { userType: 'INDIVIDUAL', page: 1 })
-                    );
-                    setIsMobileFiltersOpen(false);
-                  }}
-                >
-                  حقیقی
-                </Button>
-                <Button
-                  type="button"
-                  variant={query.userType === 'COMPANY' ? 'default' : 'outline'}
-                  className="justify-start"
-                  onClick={() => {
-                    router.push(
-                      marketUsersCatalogFilterHref(side, query, { userType: 'COMPANY', page: 1 })
-                    );
-                    setIsMobileFiltersOpen(false);
-                  }}
-                >
-                  حقوقی
-                </Button>
-              </div>
-            </section>
-          </div>
-          <ModalFooter className="mt-5 px-0 pb-0">
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full sm:w-auto"
-              onClick={() => {
-                router.push(
-                  marketUsersCatalogFilterHref(side, query, {
-                    search: undefined,
-                    userType: undefined,
-                    page: 1,
-                  })
-                );
-                setIsMobileFiltersOpen(false);
-              }}
-            >
-              پاک‌کردن فیلترها
-            </Button>
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
+      <MarketUsersMobileFiltersPage
+        side={side}
+        query={query}
+        open={isMobileFiltersOpen}
+        onClose={() => setIsMobileFiltersOpen(false)}
+        searchDraft={searchDraft}
+        onSearchDraftChange={setSearchDraft}
+        onApplySearch={applySearchFromModal}
+      />
     </BrowsePageShell>
   );
 }

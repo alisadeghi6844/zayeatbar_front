@@ -15,8 +15,8 @@ type PageProps = {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'خریداران | بازار ضایعات',
-    description: 'لیست خریداران بازار ضایعات',
+    title: 'خریداران | ضایعات بار',
+    description: 'لیست خریداران ضایعات بار',
     alternates: { canonical: ROUTES.BUYERS },
   };
 }

@@ -1,9 +1,11 @@
 'use client';
 
 import { ROUTES } from '@/constants';
+import { prepareBlogRichHtml } from '@/features/blog-detail/lib/blog-rich-html';
 import { useToast } from '@/hooks';
 import { type PublicBlogPost, toAbsolutePublicPath } from '@/lib/public-blog-fetch';
 import { Button } from '@/ui/button';
+import { formatFaDateInIran } from '@/utils';
 import {
   BookOpen,
   Calendar,
@@ -19,10 +21,8 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 
 function formatPublishedDate(iso: string | null | undefined): string {
-  if (!iso) return 'تاریخ انتشار نامشخص';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'تاریخ انتشار نامشخص';
-  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
+  const out = formatFaDateInIran(iso, '');
+  return out || 'تاریخ انتشار نامشخص';
 }
 
 function readingTimeLabel(html: string | null | undefined): string {
@@ -65,7 +65,7 @@ export function BlogPostDetailView({ post, relatedPosts }: Props) {
   const avatar = authorAvatarPath(post);
   const writer = authorName(post);
   const postTags = Array.isArray(post.seoTags) ? post.seoTags.filter(Boolean) : [];
-  const contentHtml = post.content?.trim() || '<p>محتوایی برای نمایش ثبت نشده است.</p>';
+  const contentHtml = useMemo(() => prepareBlogRichHtml(post.content), [post.content]);
   const readTime = useMemo(() => readingTimeLabel(contentHtml), [contentHtml]);
 
   const handleCopyLink = async () => {
@@ -178,7 +178,7 @@ export function BlogPostDetailView({ post, relatedPosts }: Props) {
             </figure>
 
             <div
-              className="prose prose-neutral max-w-none leading-9 prose-headings:text-foreground prose-p:text-foreground/90 prose-li:text-foreground/90 prose-a:text-primary prose-blockquote:border-r-4 prose-blockquote:border-primary prose-blockquote:bg-card prose-blockquote:px-5 prose-blockquote:py-4 prose-blockquote:text-foreground dark:prose-invert [&_ul]:pr-5 [&_ol]:pr-5"
+              className="blog-rich-content"
               // محتوا از CMS داخلی پروژه تامین می‌شود.
               // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted CMS HTML rendering
               dangerouslySetInnerHTML={{ __html: contentHtml }}
@@ -230,7 +230,7 @@ export function BlogPostDetailView({ post, relatedPosts }: Props) {
                 <div>
                   <h3 className="mb-1.5 text-lg font-extrabold">آماده خرید یا فروش هستید؟</h3>
                   <p className="text-sm leading-7 text-muted-foreground">
-                    بدون واسطه، سریع و با اطمینان در بازار ضایعات معامله کنید.
+                    بدون واسطه، سریع و با اطمینان در ضایعات بار معامله کنید.
                   </p>
                 </div>
               </div>

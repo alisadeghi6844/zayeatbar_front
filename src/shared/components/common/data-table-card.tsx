@@ -34,6 +34,15 @@ export type DataTableCardProps<T extends object> = {
 
   tableClassName?: string;
   cardClassName?: string;
+
+  /**
+   * پیش‌فرض: چانک محلی + فوتر «نمایش n از m» و سلکت تعداد ردیف.
+   * `false`: همهٔ آیتم‌های فیلترشده رندر می‌شوند؛ اسکرول/صفحه‌بندی با `onEndReached` سمت والد.
+   */
+  showPaginationFooter?: boolean;
+  onEndReached?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
 };
 
 export function DataTableCard<T extends object>({
@@ -55,12 +64,17 @@ export function DataTableCard<T extends object>({
   getRowKey,
   tableClassName,
   cardClassName,
+  showPaginationFooter = true,
+  onEndReached,
+  hasMore = false,
+  isLoadingMore = false,
 }: DataTableCardProps<T>) {
   const [query, setQuery] = useState('');
   const [pageSize, setPageSize] = useState(defaultPageSize);
   const [visibleCount, setVisibleCount] = useState(defaultPageSize);
   const [pageSizeMenuPortal, setPageSizeMenuPortal] = useState<HTMLElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const endSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setPageSizeMenuPortal(document.body);
@@ -68,8 +82,9 @@ export function DataTableCard<T extends object>({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset visible count on data/filter change
   useEffect(() => {
+    if (!showPaginationFooter) return;
     setVisibleCount(pageSize);
-  }, [items, query, pageSize]);
+  }, [items, query, pageSize, showPaginationFooter]);
 
   const filteredItems = useMemo(() => {
     if (!getSearchText) return items;
@@ -78,8 +93,8 @@ export function DataTableCard<T extends object>({
     return items.filter((item) => getSearchText(item).toLowerCase().includes(q));
   }, [items, query, getSearchText]);
 
-  const pageItems = filteredItems.slice(0, visibleCount);
-  const hasMoreItems = pageItems.length < filteredItems.length;
+  const pageItems = showPaginationFooter ? filteredItems.slice(0, visibleCount) : filteredItems;
+  const hasMoreItems = showPaginationFooter && pageItems.length < filteredItems.length;
 
   const pageSizeValue = useMemo(() => {
     return (
@@ -90,6 +105,7 @@ export function DataTableCard<T extends object>({
   }, [pageSize, pageSizeOptions]);
 
   useEffect(() => {
+    if (!showPaginationFooter) return;
     const node = sentinelRef.current;
     if (!node || !hasMoreItems) return;
     const observer = new IntersectionObserver(
@@ -103,7 +119,22 @@ export function DataTableCard<T extends object>({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMoreItems, filteredItems.length, pageSize]);
+  }, [hasMoreItems, filteredItems.length, pageSize, showPaginationFooter]);
+
+  useEffect(() => {
+    if (showPaginationFooter || !onEndReached || !hasMore || isLoadingMore) return;
+    const node = endSentinelRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.some((entry) => entry.isIntersecting);
+        if (hit) onEndReached();
+      },
+      { root: null, rootMargin: '240px 0px 0px 0px', threshold: 0 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [showPaginationFooter, onEndReached, hasMore, isLoadingMore]);
 
   return (
     <Card
@@ -180,24 +211,37 @@ export function DataTableCard<T extends object>({
           </div>
         )}
 
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-muted-foreground/22 px-5 py-4 sm:flex-row sm:items-center">
-          <p className="text-sm text-muted-foreground">
-            نمایش {pageItems.length} مورد از {filteredItems.length} {itemNoun}
-          </p>
-          <div className="flex items-center gap-2">
-            <AppSelect
-              compact
-              options={pageSizeOptions}
-              value={pageSizeValue}
-              onChange={(next) => {
-                setPageSize(Number(next?.value ?? defaultPageSize));
-              }}
-              containerClassName="min-w-[110px]"
-              menuPortalTarget={pageSizeMenuPortal}
-            />
-          </div>
-        </div>
-        <div ref={sentinelRef} className="h-3 w-full" aria-hidden />
+        {showPaginationFooter ? (
+          <>
+            <div className="flex flex-col items-start justify-between gap-3 border-t border-muted-foreground/22 px-5 py-4 sm:flex-row sm:items-center">
+              <p className="text-sm text-muted-foreground">
+                نمایش {pageItems.length} مورد از {filteredItems.length} {itemNoun}
+              </p>
+              <div className="flex items-center gap-2">
+                <AppSelect
+                  compact
+                  options={pageSizeOptions}
+                  value={pageSizeValue}
+                  onChange={(next) => {
+                    setPageSize(Number(next?.value ?? defaultPageSize));
+                  }}
+                  containerClassName="min-w-[110px]"
+                  menuPortalTarget={pageSizeMenuPortal}
+                />
+              </div>
+            </div>
+            <div ref={sentinelRef} className="h-3 w-full" aria-hidden />
+          </>
+        ) : (
+          <>
+            {isLoadingMore ? (
+              <div className="border-t border-muted-foreground/22 px-5 py-3 text-center text-sm text-muted-foreground">
+                در حال بارگذاری…
+              </div>
+            ) : null}
+            <div ref={endSentinelRef} className="h-3 w-full shrink-0" aria-hidden />
+          </>
+        )}
       </CardContent>
     </Card>
   );

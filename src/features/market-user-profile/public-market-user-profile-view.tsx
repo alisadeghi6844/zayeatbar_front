@@ -26,7 +26,6 @@ import {
 } from '@/features/market-user-profile/lib/profile-display';
 import { buildAvatarDisplayUrl } from '@/lib/build-avatar-display-url';
 import type { PublicMarketUserProfile } from '@/lib/public-market-users-fetch';
-import { Container } from '@/shared/components/layout/container';
 import { MobileScreenHeader } from '@/shared/components/layout/mobile-screen-header';
 import type { Listing, PublicListingsMeta } from '@/types';
 import { Button } from '@/ui/button';
@@ -339,16 +338,16 @@ export function PublicMarketUserProfileView({
         </Modal>
       </div>
 
-      {/* دسکتاپ */}
-      <div className="hidden min-h-screen flex-1 flex-col pb-20 pt-6 sm:pb-24 sm:pt-8 md:flex md:pb-28 md:pt-10 lg:pt-12">
-        <Container size="lg" className="pb-3 sm:pb-4">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-x-8 lg:gap-y-6">
-            <div className="flex flex-col gap-5">
+      {/* دسکتاپ — عرض و گرید مانند جزئیات آگهی */}
+      <div className="hidden px-4 py-8 sm:px-6 md:block lg:py-10">
+        <div className="mx-auto w-full max-w-[1280px]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+            <div className="flex min-w-0 flex-col gap-5">
               {aboutSection}
               {listingsSection}
             </div>
 
-            <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+            <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
               <div className="border-border bg-card rounded-lg border p-6 pb-7 text-center shadow-[0_10px_30px_rgba(15,23,36,0.04)]">
                 <div className="border-primary/10 relative mx-auto mb-3 flex size-[88px] shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] bg-muted">
                   {avatarUrl ? (
@@ -410,7 +409,7 @@ export function PublicMarketUserProfileView({
               {reportBlock}
             </aside>
           </div>
-        </Container>
+        </div>
       </div>
     </div>
   );

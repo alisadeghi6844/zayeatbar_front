@@ -14,7 +14,7 @@ const SaleAdFlow = dynamic(
 export default function PostAdSalePage() {
   return (
     <PostAdAuthGuard>
-      <div className="min-h-[calc(100vh-76px)] bg-background">
+      <div className="min-h-dvh bg-background pt-14 md:min-h-[calc(100vh-76px)] md:pt-0">
         <SaleAdFlow />
       </div>
     </PostAdAuthGuard>

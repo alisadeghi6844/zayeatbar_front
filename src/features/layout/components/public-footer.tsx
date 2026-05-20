@@ -4,9 +4,9 @@ import { config } from '@/config';
 import { ROUTES } from '@/constants';
 import { EnamadTrustBadge } from '@/shared/components/common/enamad-trust-badge';
 import { cn } from '@/utils';
-import { MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { FooterSocialLinks } from './footer-social-links';
 
 export const PublicFooter = () => {
   const pathname = usePathname();
@@ -22,7 +22,7 @@ export const PublicFooter = () => {
       className={cn(
         'border-t border-border bg-card pt-12 max-sm:pt-6 md:pt-16 md:max-[998px]:pt-12',
         padForFixedMobileNav
-          ? 'pb-8 max-md:pb-[calc(7.4rem+env(safe-area-inset-bottom,0px))]'
+          ? 'pb-8 max-md:pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))]'
           : padForListingDetailContactBar
             ? 'pb-8 max-md:pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))]'
             : 'pb-8 max-sm:pb-5'
@@ -76,6 +76,14 @@ export const PublicFooter = () => {
                   قیمت‌های به روز
                 </Link>
               </li>
+              <li>
+                <Link
+                  href={ROUTES.SCRAP_PRICE_CALCULATOR}
+                  className="hover:text-foreground transition-colors"
+                >
+                  محاسبه قیمت ضایعات
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -114,17 +122,8 @@ export const PublicFooter = () => {
             <h4 className="mb-6 text-base font-bold max-sm:mb-2 max-sm:text-[12px] md:max-[998px]:mb-4 md:max-[998px]:text-[15px]">
               تماس با ما
             </h4>
-            <ul className="space-y-3 text-[15px] text-muted-foreground max-sm:space-y-1.5 max-sm:text-[11px] md:max-[998px]:space-y-2 md:max-[998px]:text-[14px]">
-              <li className="flex items-center gap-2 max-sm:gap-1.5">
-                <Phone className="h-4 w-4 shrink-0 max-sm:h-3.5 max-sm:w-3.5" />
-                ۰۹۹۳۵۱۶۶۹۱۱
-              </li>
-              <li className="flex items-start gap-2 max-sm:gap-1.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 max-sm:h-3.5 max-sm:w-3.5" />
-                تهران، پارک فناوری پردیس، ساختمان نوآوری
-              </li>
-            </ul>
-            <div className="mt-4 max-sm:mt-2.5">
+            <FooterSocialLinks className="mb-4 max-sm:justify-center" />
+            <div>
               <EnamadTrustBadge
                 className="w-fit max-sm:mx-auto max-sm:w-auto"
                 imageClassName="h-[64px] max-sm:h-[58px]"

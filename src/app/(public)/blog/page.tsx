@@ -17,8 +17,8 @@ type PageProps = {
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: 'مقالات | بازار ضایعات',
-    description: 'لیست مقالات تخصصی بازار ضایعات',
+    title: 'مقالات | ضایعات بار',
+    description: 'لیست مقالات تخصصی ضایعات بار',
     alternates: { canonical: ROUTES.BLOG },
   };
 }

@@ -5,7 +5,7 @@ import {
   BrowseFilterCategoryTreeSkeleton,
 } from '@/features/browse-layout/components/browse-filter-category-tree';
 import { listingPrimaryImageUrl } from '@/features/browse-layout/lib/listing-catalog-mappers';
-import { postAdFinalizePath, postAdFlowPath } from '@/features/post-ad/utils/listing-ad-routes';
+import { postAdFlowPath } from '@/features/post-ad/utils/listing-ad-routes';
 import { useToast } from '@/hooks';
 import { useClientCategories, useDeleteListing } from '@/hooks/queries';
 import { DataTableCard } from '@/shared/components/common/data-table-card';
@@ -25,6 +25,7 @@ import {
 } from '@/ui/modal';
 import type { SelectOption } from '@/ui/select';
 import { getListingExpiryDisplay } from '@/utils';
+import { formatFaDateInIran } from '@/utils';
 import {
   AlertCircle,
   ArrowDown,
@@ -41,6 +42,12 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+
+function dashboardMyListingHref(type: ListingType, id: string) {
+  return type === 'SELL'
+    ? ROUTES.DASHBOARD_MY_LISTING_SELL_DETAIL(id)
+    : ROUTES.DASHBOARD_MY_LISTING_BUY_DETAIL(id);
+}
 
 const pageSizeOptions: SelectOption<'5' | '10' | '15'>[] = [
   { value: '5', label: '۵ ردیف' },
@@ -64,13 +71,7 @@ function flattenCategoriesForSelect(
 }
 
 function toPersianDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '-';
-  return new Intl.DateTimeFormat('fa-IR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
+  return formatFaDateInIran(value, '-');
 }
 
 function ListingExpiryCell({ item }: { item: Listing }) {
@@ -165,6 +166,11 @@ interface ListingsCrudTableProps {
   subtitle?: string;
   emptyTitle: string;
   emptyDescription: string;
+  /** اسکرول بی‌نهایت سمت والد (بدون فوتر تعداد ردیف) */
+  infiniteScroll?: boolean;
+  onLoadMore?: () => void;
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
 }
 
 export function ListingsCrudTable({
@@ -182,9 +188,12 @@ export function ListingsCrudTable({
   subtitle,
   emptyTitle,
   emptyDescription,
+  infiniteScroll = false,
+  onLoadMore,
+  hasMore = false,
+  isLoadingMore = false,
 }: ListingsCrudTableProps) {
   const postAdFlow = postAdFlowPath(listingType);
-  const postAdFinalize = postAdFinalizePath(listingType);
   const { toast } = useToast();
   const { mutateAsync: deleteListing, isPending: isDeletePending } = useDeleteListing();
   const { data: categories = [], isLoading: categoriesLoading } = useClientCategories();
@@ -227,6 +236,10 @@ export function ListingsCrudTable({
         emptyTitle={emptyTitle}
         emptyDescription={emptyDescription}
         emptyColSpan={7}
+        showPaginationFooter={!infiniteScroll}
+        onEndReached={infiniteScroll ? onLoadMore : undefined}
+        hasMore={infiniteScroll ? hasMore : false}
+        isLoadingMore={infiniteScroll ? isLoadingMore : false}
         pageSizeOptions={pageSizeOptions}
         defaultPageSize={10}
         toolbarExtra={
@@ -297,7 +310,7 @@ export function ListingsCrudTable({
             >
               <Link href={postAdFlow}>
                 <PlusCircle className="size-4 shrink-0" aria-hidden />
-                {listingType === 'BUY' ? 'ثبت آگهی خرید' : 'ثبت آگهی فروش'}
+                {listingType === 'BUY' ? 'ثبت رایگان آگهی خرید' : 'ثبت رایگان آگهی فروش'}
               </Link>
             </Button>
           </div>
@@ -311,107 +324,101 @@ export function ListingsCrudTable({
           const provinceLabel = item.provinceName ?? item.province;
           const cityLabel = item.cityName ?? item.city;
           return (
-            <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-              <div className="relative h-[148px] w-full bg-muted/40">
-                <img
-                  src={listingPrimaryImageUrl(item)}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/55 to-transparent" />
-                <div className="absolute left-2 top-2">
-                  <Badge className={`${status.className} text-xs`}>{status.text}</Badge>
+            <div className="relative overflow-hidden rounded-xl border border-border bg-background shadow-sm">
+              <Link
+                href={dashboardMyListingHref(listingType, item.id)}
+                className="absolute inset-0 z-0"
+                aria-label={`باز کردن ${item.title}`}
+                prefetch={false}
+              />
+              <div className="relative z-[1]">
+                <div className="pointer-events-none relative h-[148px] w-full bg-muted/40">
+                  <img
+                    src={listingPrimaryImageUrl(item)}
+                    alt={item.title}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/55 to-transparent" />
+                  <div className="absolute left-2 top-2">
+                    <Badge className={`${status.className} text-xs`}>{status.text}</Badge>
+                  </div>
                 </div>
-              </div>
 
-              <div className="p-3">
-                <div className="min-w-0 flex-1">
-                  <p className="line-clamp-2 text-[15px] font-extrabold text-foreground">
-                    {item.title}
+                <div className="pointer-events-none p-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="line-clamp-2 text-[15px] font-extrabold text-foreground">
+                      {item.title}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                      <Layers3 className="size-3.5" />
+                      {categoryLabel}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pointer-events-none mt-2 grid gap-1.5 px-3 text-xs text-muted-foreground sm:grid-cols-2">
+                  <p className="inline-flex items-center gap-1">
+                    <MapPin className="size-3.5" />
+                    {provinceLabel}، {cityLabel}
                   </p>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                    <Layers3 className="size-3.5" />
-                    {categoryLabel}
+                  <p className="inline-flex items-center gap-1">
+                    <Calendar className="size-3.5" />
+                    {toPersianDate(item.createdAt)}
                   </p>
                 </div>
-              </div>
 
-              <div className="mt-2 grid gap-1.5 px-3 text-xs text-muted-foreground sm:grid-cols-2">
-                <p className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" />
-                  {provinceLabel}، {cityLabel}
-                </p>
-                <p className="inline-flex items-center gap-1">
-                  <Calendar className="size-3.5" />
-                  {toPersianDate(item.createdAt)}
-                </p>
-              </div>
+                {item.status === 'REJECTED' ? (
+                  <div className="pointer-events-auto mt-1 px-3">
+                    <button
+                      type="button"
+                      className="inline-flex min-w-0 max-w-[min(100%,220px)] items-center gap-1 text-start text-[11px] font-medium leading-snug text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 transition hover:text-destructive hover:decoration-destructive/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setRejectReasonListing(item);
+                      }}
+                    >
+                      <AlertCircle className="size-3 shrink-0 text-destructive/80" aria-hidden />
+                      <span className="min-w-0 truncate">
+                        {listingRejectReason(item) ?? 'علت رد'}
+                      </span>
+                    </button>
+                  </div>
+                ) : null}
 
-              {item.status === 'REJECTED' ? (
-                <div className="mt-1 px-3">
-                  <button
-                    type="button"
-                    className="inline-flex min-w-0 max-w-[min(100%,220px)] items-center gap-1 text-start text-[11px] font-medium leading-snug text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 transition hover:text-destructive hover:decoration-destructive/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                <div className="pointer-events-none mt-2 px-3">
+                  <ListingExpiryCell item={item} />
+                </div>
+
+                <div className="pointer-events-auto mt-2 flex items-center gap-2 border-t border-dashed border-border px-3 py-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-8 rounded-lg border border-primary/25 bg-gradient-to-b from-primary/20 to-primary/5 px-3 text-xs font-bold text-primary shadow-[0_10px_22px_rgba(249,115,22,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(249,115,22,0.28)] disabled:opacity-60"
+                    asChild
+                    aria-label="ویرایش آگهی"
+                  >
+                    <Link
+                      href={`${postAdFlow}?listingId=${item.id}&edit=1&step=1`}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      ویرایش
+                    </Link>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="h-8 rounded-lg border border-destructive/25 bg-gradient-to-b from-destructive/20 to-destructive/5 px-3 text-xs font-bold text-destructive shadow-[0_10px_22px_rgba(239,68,68,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(239,68,68,0.28)] disabled:opacity-60"
+                    disabled={isBusy}
                     onClick={(event) => {
                       event.stopPropagation();
-                      setRejectReasonListing(item);
+                      setListingToDelete(item);
                     }}
+                    aria-label="حذف آگهی"
                   >
-                    <AlertCircle className="size-3 shrink-0 text-destructive/80" aria-hidden />
-                    <span className="min-w-0 truncate">
-                      {listingRejectReason(item) ?? 'علت رد'}
-                    </span>
-                  </button>
+                    حذف
+                  </Button>
                 </div>
-              ) : null}
-
-              <div className="mt-2 px-3">
-                <ListingExpiryCell item={item} />
-              </div>
-
-              <div className="mt-2 flex items-center gap-2 border-t border-dashed border-border px-3 py-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-8 rounded-lg border border-emerald-500/25 bg-gradient-to-b from-emerald-500/15 to-emerald-500/5 px-3 text-xs font-bold text-emerald-700 shadow-[0_10px_22px_rgba(16,185,129,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(16,185,129,0.28)] disabled:opacity-60"
-                  asChild
-                  aria-label="مشاهده آگهی"
-                >
-                  <Link
-                    href={ROUTES.LISTING_PUBLIC_DETAIL(item.id)}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    مشاهده
-                  </Link>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-8 rounded-lg border border-primary/25 bg-gradient-to-b from-primary/20 to-primary/5 px-3 text-xs font-bold text-primary shadow-[0_10px_22px_rgba(249,115,22,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(249,115,22,0.28)] disabled:opacity-60"
-                  asChild
-                  aria-label="ویرایش آگهی"
-                >
-                  <Link
-                    href={`${postAdFlow}?listingId=${item.id}&edit=1&step=1`}
-                    onClick={(event) => event.stopPropagation()}
-                  >
-                    ویرایش
-                  </Link>
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-8 rounded-lg border border-destructive/25 bg-gradient-to-b from-destructive/20 to-destructive/5 px-3 text-xs font-bold text-destructive shadow-[0_10px_22px_rgba(239,68,68,0.18)] transition hover:brightness-110 hover:shadow-[0_14px_30px_rgba(239,68,68,0.28)] disabled:opacity-60"
-                  disabled={isBusy}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setListingToDelete(item);
-                  }}
-                  aria-label="حذف آگهی"
-                >
-                  حذف
-                </Button>
               </div>
             </div>
           );
@@ -486,7 +493,7 @@ export function ListingsCrudTable({
                     asChild
                     aria-label="مشاهده آگهی"
                   >
-                    <Link href={`${postAdFinalize}?listingId=${item.id}&edit=1`}>
+                    <Link href={dashboardMyListingHref(listingType, item.id)}>
                       <Eye className="size-4" />
                     </Link>
                   </Button>
@@ -521,14 +528,17 @@ export function ListingsCrudTable({
 
       <Modal open={isCategoryModalOpen} onOpenChange={setIsCategoryModalOpen}>
         <ModalContent
-          className="!right-auto !bottom-auto !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 max-h-[85vh] overflow-hidden p-0 max-w-[560px]"
+          className="!right-auto !bottom-auto !left-1/2 !top-1/2 !-translate-x-1/2 !-translate-y-1/2 max-h-[94vh] overflow-hidden p-0 max-w-[560px] max-md:max-h-[min(94dvh,100dvh)]"
           showCloseButton
           aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+          }}
         >
           <ModalHeader className="border-b border-border px-4 py-3">
             <ModalTitle className="text-base">انتخاب دسته‌بندی</ModalTitle>
           </ModalHeader>
-          <div className="max-h-[calc(85vh-64px)] overflow-y-auto p-4">
+          <div className="max-h-[calc(94vh-64px)] overflow-y-auto p-4 max-md:max-h-[calc(min(94dvh,100dvh)-64px)]">
             {categoriesLoading ? (
               <BrowseFilterCategoryTreeSkeleton rows={9} compact />
             ) : (

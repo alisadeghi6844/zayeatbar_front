@@ -22,7 +22,7 @@ export const config = {
 
   app: {
     name: {
-      fa: process.env.NEXT_PUBLIC_SITE_NAME_FA || 'بازار ضایعات',
+      fa: process.env.NEXT_PUBLIC_SITE_NAME_FA || 'ضایعات بار',
       en: process.env.NEXT_PUBLIC_SITE_NAME_EN || 'Scrap Market',
     },
     description: {

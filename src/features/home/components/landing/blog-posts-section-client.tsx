@@ -2,6 +2,7 @@
 
 import { ROUTES } from '@/constants';
 import { type PublicBlogPost, toAbsolutePublicPath } from '@/lib/public-blog-fetch';
+import { formatFaDateInIran } from '@/utils';
 import useEmblaCarousel from 'embla-carousel-react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Clock3 } from 'lucide-react';
 import Image from 'next/image';
@@ -9,10 +10,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo } from 'react';
 
 function formatPublishedDate(iso: string | null): string {
-  if (!iso) return 'تاریخ انتشار نامشخص';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return 'تاریخ انتشار نامشخص';
-  return new Intl.DateTimeFormat('fa-IR', { dateStyle: 'medium' }).format(date);
+  const out = formatFaDateInIran(iso, '');
+  return out || 'تاریخ انتشار نامشخص';
 }
 
 function BlogPostCard({ post }: { post: PublicBlogPost }) {

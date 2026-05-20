@@ -65,15 +65,18 @@ export function SaleAdStepOne({ onNext }: SaleAdStepOneProps) {
       completedSteps={maxCompletedStep >= 1 ? [1] : []}
       steps={SALE_AD_STEPS}
     >
-      <div className="space-y-6">
-        <div className="space-y-3">
-          <label htmlFor="ad-title" className="text-[15px] font-semibold text-foreground">
+      <div className="space-y-4 max-md:space-y-8 md:space-y-6">
+        <div className="space-y-2 max-md:space-y-4 md:space-y-3">
+          <label
+            htmlFor="ad-title"
+            className="text-[13px] font-semibold text-foreground max-md:text-[12px] md:text-[15px]"
+          >
             عنوان آگهی <span className="mr-1 text-destructive">*</span>
           </label>
           <ValidatedInput
             id="ad-title"
             placeholder={listingAdTitlePlaceholder(listingType)}
-            className="h-12 rounded-md border-border bg-background px-4 text-[15px]"
+            className="h-10 rounded-md border-border bg-background px-3 text-[14px] max-md:text-[13px] md:h-12 md:px-4 md:text-[15px]"
             value={title}
             errorMessage={errors.title ? String(errors.title.message) : undefined}
             onChange={(e) => {
@@ -85,6 +88,7 @@ export function SaleAdStepOne({ onNext }: SaleAdStepOneProps) {
         </div>
 
         <CategoryField
+          variant="compact"
           categories={categories}
           selectedCategoryId={categoryId}
           selectedCategoryPath={categoryPath}
@@ -98,13 +102,17 @@ export function SaleAdStepOne({ onNext }: SaleAdStepOneProps) {
           }}
         />
         {errors.categoryId ? (
-          <p className="-mt-4 text-sm text-destructive">{String(errors.categoryId.message)}</p>
+          <p className="-mt-4 text-sm text-destructive max-md:mt-2">
+            {String(errors.categoryId.message)}
+          </p>
         ) : null}
 
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-lg border border-border bg-muted/20 p-3 max-md:gap-2.5 max-md:p-2.5 sm:flex-row sm:items-center sm:justify-between md:rounded-xl md:p-4">
           <div>
-            <p className="text-[15px] font-semibold text-foreground">آگهی فعال</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="text-[13px] font-semibold text-foreground max-md:text-[12px] md:text-[15px]">
+              آگهی فعال
+            </p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground max-md:leading-snug md:mt-1 md:text-xs">
               اگر غیرفعال باشد، آگهی در فهرست‌ها برای بازدیدکنندگان نمایش داده نمی‌شود.
             </p>
           </div>
@@ -124,7 +132,7 @@ export function SaleAdStepOne({ onNext }: SaleAdStepOneProps) {
         </div>
       </div>
 
-      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col-reverse gap-3 border-t border-border pt-6 max-md:mt-12 max-md:gap-4 max-md:pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Button
           asChild
           variant="outline"

@@ -364,6 +364,9 @@ export interface ListingCategory {
   imageFileId?: string | null;
   isActive?: boolean;
   parentId?: string | null;
+  parent?: ListingCategory | null;
+  /** زنجیرهٔ والدها تا برگ — آرایهٔ `{ id, name }` یا رشتهٔ JSON */
+  path?: Array<{ id?: string; name?: string }> | string | null;
 }
 
 export interface ListingAttribute {

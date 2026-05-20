@@ -1,4 +1,5 @@
 import type { PublicListingOwner } from '@/types';
+import { formatFaDateInIran } from '@/utils';
 
 /** اولویت: نام شرکت (در صورت وجود) → نام و نام خانوادگی → موبایل */
 export function listingOwnerDisplayName(
@@ -26,13 +27,8 @@ export function listingOwnerEntityLabel(owner: PublicListingOwner): string {
 }
 
 export function listingOwnerMemberSinceLine(owner: PublicListingOwner): string {
-  const d = new Date(owner.createdAt);
-  if (Number.isNaN(d.getTime())) return 'عضویت در پلتفرم';
-  const formatted = new Intl.DateTimeFormat('fa-IR', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  }).format(d);
+  const formatted = formatFaDateInIran(owner.createdAt, '');
+  if (!formatted) return 'عضویت در پلتفرم';
   return `عضویت: از ${formatted}`;
 }
 

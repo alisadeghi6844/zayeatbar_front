@@ -26,7 +26,8 @@ function InfoRow({
 export type ListingDetailPartyRole = 'seller' | 'buyer';
 
 export type ListingDetailInfoPanelProps = {
-  categoryLine: string;
+  /** دسته — متن ساده یا breadcrumb */
+  categoryLine: ReactNode;
   priceLine: string;
   priceHighlight?: boolean;
   quantityLine: string;

@@ -1,44 +1,12 @@
 'use client';
 
+import { ROUTES } from '@/constants';
+import { PriceRangeCell } from '@/features/prices/lib/price-range-display';
 import type { PublicPriceRow } from '@/lib/public-prices-fetch';
 import { Input } from '@/shared/ui/input';
 import { Search } from 'lucide-react';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
-
-function formatPriceValue(value: number): string {
-  return Math.round(value).toLocaleString('fa-IR');
-}
-
-function PriceRangeCell({ min, max }: { min: number | null; max: number | null }) {
-  const minValue = min === null ? 0 : Math.round(min);
-  const maxValue = max === null ? 0 : Math.round(max);
-  const hasMin = minValue > 0;
-  const hasMax = maxValue > 0;
-
-  if (!hasMin && !hasMax) {
-    return <span className="text-xs text-muted-foreground">نامشخص</span>;
-  }
-
-  if (!hasMin && hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-        {formatPriceValue(maxValue)} تومان
-      </span>
-    );
-
-  if (hasMin && !hasMax)
-    return (
-      <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-        {formatPriceValue(minValue)} تومان
-      </span>
-    );
-
-  return (
-    <span className="inline-flex rounded-md bg-orange-500/10 px-2 py-1 text-[13px] font-semibold text-foreground">
-      {formatPriceValue(minValue)} تا {formatPriceValue(maxValue)} تومان
-    </span>
-  );
-}
 
 export function PricesCategoryTableBlock({ rows }: { rows: PublicPriceRow[] }) {
   const [query, setQuery] = useState('');
@@ -92,22 +60,34 @@ export function PricesCategoryTableBlock({ rows }: { rows: PublicPriceRow[] }) {
                 </td>
               </tr>
             ) : (
-              filteredRows.map((row) => (
-                <tr
-                  key={row.key}
-                  className="border-t border-border/70 even:bg-secondary/15 hover:bg-orange-500/5"
-                >
-                  <td className="px-3 py-2.5 text-[16px] font-bold text-foreground">
-                    {row.productName}
-                  </td>
-                  <td className="px-3 py-2.5 text-[14px] text-foreground">
-                    <PriceRangeCell min={row.wholesaleMin} max={row.wholesaleMax} />
-                  </td>
-                  <td className="px-3 py-2.5 text-[14px] text-foreground">
-                    <PriceRangeCell min={row.retailMin} max={row.retailMax} />
-                  </td>
-                </tr>
-              ))
+              filteredRows.map((row) => {
+                const href = ROUTES.PRICE_DETAIL(row.key);
+                return (
+                  <tr
+                    key={row.key}
+                    className="border-t border-border/70 even:bg-secondary/15 hover:bg-orange-500/5"
+                  >
+                    <td className="px-3 py-2.5 text-[16px] font-bold text-foreground">
+                      <Link
+                        href={href}
+                        className="block rounded-sm text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      >
+                        {row.productName}
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5 text-[14px] text-foreground">
+                      <Link href={href} className="block py-0.5 text-foreground hover:text-primary">
+                        <PriceRangeCell min={row.wholesaleMin} max={row.wholesaleMax} />
+                      </Link>
+                    </td>
+                    <td className="px-3 py-2.5 text-[14px] text-foreground">
+                      <Link href={href} className="block py-0.5 text-foreground hover:text-primary">
+                        <PriceRangeCell min={row.retailMin} max={row.retailMax} />
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

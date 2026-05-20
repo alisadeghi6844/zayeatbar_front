@@ -12,12 +12,13 @@ import { type Listing, UserVerificationLevel } from '@/types';
 import { Button } from '@/ui/button';
 import { Card } from '@/ui/card';
 import { Modal, ModalContent, ModalHeader, ModalTitle } from '@/ui/modal';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   listingDetailSpecRows,
   listingQuantityDisplay,
   listingSortedGalleryItems,
 } from '../lib/listing-detail-mappers';
+import { ListingCategoryBreadcrumb } from './listing-category-breadcrumb';
 import { ListingContactPanel } from './listing-contact-panel';
 import { ListingDetailDescription } from './listing-detail-description';
 import { ListingDetailGallery } from './listing-detail-gallery';
@@ -31,6 +32,8 @@ type ListingDetailViewProps = {
   isAuthenticated?: boolean;
   onLoginClick?: () => void;
   verificationLevel?: UserVerificationLevel;
+  /** بعد از ورود به این مسیر برگردانده می‌شود (پیش‌فرض: صفحهٔ عمومی تک‌آگهی) */
+  loginRedirectPath?: string;
 };
 
 export function ListingDetailView({
@@ -38,9 +41,17 @@ export function ListingDetailView({
   isAuthenticated = false,
   onLoginClick,
   verificationLevel,
+  loginRedirectPath: loginRedirectPathProp,
 }: ListingDetailViewProps) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const owner = listing.owner ?? null;
+  const loginRedirectPath = loginRedirectPathProp ?? ROUTES.LISTING_PUBLIC_DETAIL(listing.id);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return;
+    // eslint-disable-next-line no-console
+    console.log('[ListingDetailView] listing data', listing);
+  }, [listing]);
 
   const galleryItems = listingSortedGalleryItems(listing);
   const primary = listingPrimaryImageUrl(listing);
@@ -54,7 +65,9 @@ export function ListingDetailView({
   const typeVariant = listingKind === 'buy' ? 'buy' : 'sale';
   const typeDisplay = listing.type === 'SELL' ? 'آگهی فروش' : badgeLabel;
 
-  const categoryLine = listing.category?.name?.trim() || '—';
+  const categoryLine = (
+    <ListingCategoryBreadcrumb listing={listing} className="text-sm max-sm:text-[13.5px]" />
+  );
   const locationLine = listingLocationLine(listing);
   const mobileMetaLine = locationLine ? `${relativeTime} در ${locationLine}` : relativeTime;
 
@@ -87,10 +100,6 @@ export function ListingDetailView({
               title={listing.title}
             />
           </div>
-
-          <p className="mt-3 text-sm font-semibold text-primary max-sm:text-[13.5px]">
-            {categoryLine}
-          </p>
 
           <h1 className="mt-2 text-balance text-xl font-extrabold leading-snug text-foreground max-sm:text-[19.5px]">
             {listing.title}
@@ -154,7 +163,7 @@ export function ListingDetailView({
               email={owner?.email}
               isAuthenticated={isAuthenticated}
               lockedContactBlurbWhenAuth={lockedContactBlurb}
-              loginRedirectPath={ROUTES.LISTING_PUBLIC_DETAIL(listing.id)}
+              loginRedirectPath={loginRedirectPath}
               onLoginClick={onLoginClick}
             />
           </ModalContent>
@@ -209,7 +218,7 @@ export function ListingDetailView({
               isBuyRequest={isBuyRequest}
               isAuthenticated={isAuthenticated}
               isLevel3Verified={isLevel3Verified}
-              loginRedirectPath={ROUTES.LISTING_PUBLIC_DETAIL(listing.id)}
+              loginRedirectPath={loginRedirectPath}
               onLoginClick={onLoginClick}
             />
           </div>

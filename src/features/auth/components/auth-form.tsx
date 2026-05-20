@@ -34,6 +34,28 @@ function formatDisplayPhone(digits: string) {
   return `0${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
 }
 
+function AuthFormLogoLink({ className }: { className?: string }) {
+  return (
+    <Link
+      href={ROUTES.HOME}
+      className={cn(
+        'inline-flex items-center justify-center transition-opacity hover:opacity-80',
+        className
+      )}
+      aria-label="صفحه اصلی"
+    >
+      <Image
+        src={config.branding.logoPath}
+        alt="Logo"
+        width={132}
+        height={40}
+        className="h-9 w-auto max-sm:h-8 md:h-10"
+        priority
+      />
+    </Link>
+  );
+}
+
 export const AuthForm = ({
   mode = 'page',
   onAuthenticated,
@@ -284,23 +306,12 @@ export const AuthForm = ({
       >
         {step === 'phone' ? (
           <form onSubmit={handlePhoneSubmit}>
-            <div className="text-center mb-8">
-              <Link
-                href={ROUTES.HOME}
-                className="mb-6 inline-flex items-center justify-center transition-opacity hover:opacity-80 max-sm:hidden"
-                aria-label="صفحه اصلی"
-              >
-                <Image
-                  src={config.branding.logoPath}
-                  alt="Logo"
-                  width={132}
-                  height={40}
-                  className="h-10 w-auto"
-                  priority
-                />
-              </Link>
-              <h1 className="text-[22px] font-extrabold text-foreground m-0 mb-2.5">ورود</h1>
-              <p className="text-sm text-muted-foreground m-0 leading-relaxed">
+            <div className="mb-8 text-center max-sm:mb-6">
+              <AuthFormLogoLink className="mb-4 max-sm:mb-3 md:mb-6" />
+              <h1 className="m-0 mb-2.5 text-[22px] font-extrabold text-foreground max-sm:text-xl">
+                ورود
+              </h1>
+              <p className="m-0 text-sm leading-relaxed text-muted-foreground">
                 برای ادامه، لطفاً شماره موبایل خود را وارد کنید.
               </p>
             </div>
@@ -374,22 +385,11 @@ export const AuthForm = ({
               <ArrowRight className="w-5 h-5" />
             </button>
 
-            <div className="text-center mb-8">
-              <Link
-                href={ROUTES.HOME}
-                className="mb-6 inline-flex items-center justify-center transition-opacity hover:opacity-80 max-sm:hidden"
-                aria-label="صفحه اصلی"
-              >
-                <Image
-                  src={config.branding.logoPath}
-                  alt="Logo"
-                  width={132}
-                  height={40}
-                  className="h-10 w-auto"
-                  priority
-                />
-              </Link>
-              <h1 className="text-[22px] font-extrabold text-foreground m-0 mb-2.5">کد تایید</h1>
+            <div className="mb-8 text-center max-sm:mb-6">
+              <AuthFormLogoLink className="mb-4 max-sm:mb-3 md:mb-6" />
+              <h1 className="m-0 mb-2.5 text-[22px] font-extrabold text-foreground max-sm:text-xl">
+                کد تایید
+              </h1>
               <p className="text-sm text-muted-foreground m-0 leading-relaxed">
                 کد ۵ رقمی پیامک شده به شماره{' '}
                 <span dir="ltr" className="font-bold text-foreground inline-block mx-1">

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: config.app.name.fa,
   description: config.app.description.fa,
   other: {
-    enamad: '43610010',
+    enamad: '727221',
   },
   icons: {
     icon: config.branding.faviconPath,
